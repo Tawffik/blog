@@ -19,18 +19,26 @@ FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
            "%3Ctext x='6' y='22' font-family='monospace' font-size='14' font-weight='bold' fill='%23a3d426'%3EZT%3C/text%3E"
            "%3Crect x='21' y='18' width='6' height='3' fill='%23a3d426'/%3E%3C/svg%3E")
 
-def head(title, desc, base):
+def head(title, desc, base, canonical=None, og_type='website', jsonld=None):
+    canon = f'\n<link rel="canonical" href="{canonical}">' if canonical else ''
+    og_url = f'\n<meta property="og:url" content="{canonical}">' if canonical else ''
+    ld = ('\n<script type="application/ld+json">' + jsonld + '</script>') if jsonld else ''
     return f'''<!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="{desc}">
-<title>{title}</title>
+<title>{title}</title>{canon}
 <link rel="icon" href="{FAVICON}">
+<meta property="og:site_name" content="{SITE}">
+<meta property="og:type" content="{og_type}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">{og_url}
+<meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="{base}static/fonts.css?v=1">
 <link rel="stylesheet" href="{base}static/style.css?v=1">
-<link rel="alternate" type="application/rss+xml" title="{SITE}" href="{BASE}/feed.xml">
+<link rel="alternate" type="application/rss+xml" title="{SITE}" href="{BASE}/feed.xml">{ld}
 </head>
 <body>
 <header><nav class="nav" id="nav" data-base="{base}"></nav></header>'''
@@ -43,7 +51,21 @@ def foot(base):
 </html>
 '''
 
-POST_TMPL = head('{title} — ' + SITE, '{desc}', '../') + '''
+ORG = {'@type': 'Organization', 'name': 'Zero Track Lab', 'url': 'https://github.com/Tawffik'}
+BLOG_LD = {'@context': 'https://schema.org', '@type': 'Blog', 'name': SITE, 'url': BASE + '/',
+           'description': 'Original security research, writeups and engineering notes from Zero Track Lab. Verified work only.',
+           'inLanguage': 'en', 'publisher': ORG}
+
+
+def article_ld(title, desc, date, url):
+    return {'@context': 'https://schema.org', '@type': 'Article', 'headline': title,
+            'description': desc, 'datePublished': date, 'dateModified': date,
+            'author': ORG, 'publisher': ORG, 'inLanguage': 'en',
+            'mainEntityOfPage': {'@type': 'WebPage', '@id': url}, 'url': url,
+            'isPartOf': {'@type': 'Blog', 'name': SITE, 'url': BASE + '/'}}
+
+
+POST_TMPL = head('{title} — ' + SITE, '{desc}', '../', canonical='{canonical}', og_type='article', jsonld='{jsonld}') + '''
 <main class="post-page">
   <p style="margin-bottom:18px"><a href="../index.html">&larr; All posts</a></p>
   <div class="hero">
@@ -59,7 +81,8 @@ POST_TMPL = head('{title} — ' + SITE, '{desc}', '../') + '''
 ''' + foot('../')
 
 INDEX_TMPL = head(SITE + ' — security research, verified work only',
-                  'Original security research, writeups and engineering notes from Zero Track Lab. Verified work only.', '') + '''
+                  'Original security research, writeups and engineering notes from Zero Track Lab. Verified work only.',
+                  '', canonical=BASE + '/', jsonld=json.dumps(BLOG_LD)) + '''
 <main>
   <div class="hero">
   <p class="eyebrow">Zero Track Lab</p>
@@ -103,13 +126,15 @@ for fn in sorted(os.listdir(SRC)):
     cut = raw_ex[:240]
     dot = cut.rfind('. ')
     excerpt = (cut[:dot+1] if dot > 120 else cut[:cut.rfind(' ')])
-    desc = excerpt[:155]
+    desc = excerpt[:155].rsplit(' ', 1)[0].rstrip(' ,;:') + ('…' if len(excerpt) > 155 else '')
     source_url = f'https://github.com/Tawffik/blog/blob/main/posts-md/{fn}'
     page = POST_TMPL.format(title=htmlmod.escape(title, quote=True),
                             desc=htmlmod.escape(desc, quote=True),
                             eyebrow='Research · ' + date,
                             meta=htmlmod.escape(meta), body=body,
-                            source_url=source_url, filename=fn)
+                            source_url=source_url, filename=fn,
+                            canonical=f'{BASE}/posts/{slug}.html',
+                            jsonld=json.dumps(article_ld(title, desc, date, f'{BASE}/posts/{slug}.html')))
     os.makedirs(OUT, exist_ok=True)
     open(os.path.join(OUT, slug + '.html'), 'w').write(page)
     posts.append(dict(slug=slug, title=title, date=date, excerpt=excerpt))
@@ -118,7 +143,7 @@ for fn in sorted(os.listdir(SRC)):
 cards = '\n'.join(CARD.format(slug=p['slug'], date=p['date'],
                               title=htmlmod.escape(p['title']),
                               excerpt=htmlmod.escape(p['excerpt'])) for p in reversed(posts))
-open(os.path.join(ROOT, 'index.html'), 'w').write(INDEX_TMPL.format(cards=cards))
+open(os.path.join(ROOT, 'index.html'), 'w').write(INDEX_TMPL.replace('{cards}', cards))
 
 # RSS
 items = []
@@ -148,4 +173,6 @@ urls = [f'  <url><loc>{BASE}/</loc></url>'] + [
 open(os.path.join(ROOT, 'sitemap.xml'), 'w').write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + '\n'.join(urls) + '\n</urlset>\n')
-print('built index.html, feed.xml, sitemap.xml with', len(posts), 'post(s)')
+open(os.path.join(ROOT, 'robots.txt'), 'w').write(
+    f'User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n')
+print('built index.html, feed.xml, sitemap.xml, robots.txt with', len(posts), 'post(s)')
