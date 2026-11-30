@@ -3,7 +3,7 @@
   <channel>
     <title>Zero Track Blog</title>
     <link>https://tawffik.github.io/blog/</link>
-    <description>Original security research and engineering notes from Zero Track Lab. Verified work only.</description>
+    <description>Security research notes and engineering writeups from Zero Track Lab.</description>
     <item>
       <title>Tests that pass when the server says no: a zero-budget contract CI for a knowledge platform that must refuse unsourced claims</title>
       <link>https://tawffik.github.io/blog/posts/zero-budget-contract-ci-negative-tests.html</link>
