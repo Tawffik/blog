@@ -3,6 +3,8 @@
 Original security research, writeups and engineering notes from Zero Track Lab.
 Verified work only — every claim ties to a checkable record.
 
+By **Tawfik Soliman**, cybersecurity student focused on web/API security. Portfolio: https://github.com/Tawffik/web-api-pentest-portfolio
+
 **Live:** https://tawffik.github.io/blog/
 
 ## Structure
