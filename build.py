@@ -9,6 +9,11 @@ SRC = os.path.join(ROOT, 'posts-md')
 OUT = os.path.join(ROOT, 'posts')
 BASE = 'https://tawffik.github.io/blog'
 SITE = 'Zero Track Blog'
+INDEX_TITLE = SITE + ' — security research notes and writeups'
+INDEX_DESC = 'Security research notes and engineering writeups by Tawfik Soliman, Zero Track Lab.'
+SITE_DESC = 'Security research notes and engineering writeups from Zero Track Lab.'
+SITE_SUB = 'Security research notes and engineering writeups. The markdown source of each post is linked at its end.'
+FOOT_LINE = 'Zero Track Sec · understand before you break ·'
 
 def md2html(text):
     return subprocess.run(['pandoc', '-f', 'gfm', '-t', 'html5', '--wrap=none'],
@@ -36,7 +41,7 @@ def head(title, desc, base):
 <header><nav class="nav" id="nav" data-base="{base}"></nav></header>'''
 
 def foot(base):
-    return '''<footer><div class="in">Zero Track Sec · understand before you break · Every claim ties to a checkable record. ·
+    return f'''<footer><div class="in">{FOOT_LINE}
 <a href="https://github.com/Tawffik" target="_blank" rel="noopener">GitHub: Tawffik ↗</a></div></footer>
 <script src="''' + base + '''static/nav.js?v=1"></script>
 </body>
@@ -58,15 +63,13 @@ POST_TMPL = head('{title} — ' + SITE, '{desc}', '../') + '''
 </main>
 ''' + foot('../')
 
-INDEX_TMPL = head(SITE + ' — security research, verified work only',
-                  'Original security research, writeups and engineering notes from Zero Track Lab. Verified work only.', '') + '''
+INDEX_TMPL = head(INDEX_TITLE, INDEX_DESC, '') + f'''
 <main>
   <div class="hero">
   <p class="eyebrow">Zero Track Lab</p>
   <h1>Research &amp; Writeups</h1>
-  <p class="sub">Original security research and engineering notes. Every claim is tied to a
-  checkable record — the markdown source of each post is linked at its end.</p>
-  </div>
+  <p class="sub">{SITE_SUB}</p>
+  </div>''' + '''
   <div class="post-list">
 {cards}
   </div>
@@ -136,7 +139,7 @@ open(os.path.join(ROOT, 'feed.xml'), 'w').write(f'''<?xml version="1.0" encoding
   <channel>
     <title>{SITE}</title>
     <link>{BASE}/</link>
-    <description>Original security research and engineering notes from Zero Track Lab. Verified work only.</description>
+    <description>{SITE_DESC}</description>
 {chr(10).join(items)}
   </channel>
 </rss>
