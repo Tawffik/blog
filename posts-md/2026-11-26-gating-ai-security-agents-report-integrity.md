@@ -4,7 +4,7 @@
 
 AI security agents can now write bug-bounty reports. The obvious question nobody likes to ask: how do you stop the agent from writing a report about a vulnerability it never actually verified?
 
-This article looks at one concrete answer, in one real open-source project: [Agentic-Bug-Hunter](https://github.com/awarexone/Agentic-Bug-Hunter) (canonical upstream; the report-integrity subsystem came in via PR #170 by Md Shariar Shanaz Shuvon, merged October 2, 2026 [documented: GitHub API, verified November 26, 2026]). I run a public fork of it, [Tawffik/Agentic-Bug-Hunter](https://github.com/Tawffik/Agentic-Bug-Hunter) (public head `50dde31` [documented: GitHub API, November 26, 2026]). Over two weeks in November 2026 I directed a series of changes to my fork, most of them written by an AI coding agent working under my direction, which is itself relevant to the topic, and built a small offline test harness for its report-integrity checks. Then I attacked those checks with 13 extra probes of my own.
+This article looks at one concrete answer, in one real open-source project: [Agentic-Bug-Hunter](https://github.com/awarexone/Agentic-Bug-Hunter) (canonical upstream; the report-integrity subsystem came in via PR #170 by Md Shariar Shanaz Shuvon, merged October 2, 2026 [documented: GitHub API, verified November 26, 2026]). I ran a fork of it. When this article was first published the fork was public (head `50dde31` [documented: GitHub API, November 26, 2026]); my working fork is now private, so its commit hashes below no longer resolve for readers. The public, reproducible part is a clean fork containing only upstream history plus the fix described in the December 1 update: [Tawffik/Agentic-Bug-Hunter-claim-grounding](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding), branch [`fix/claim-level-grounding`](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding/tree/fix/claim-level-grounding). Over two weeks in November 2026 I directed a series of changes to my fork, most of them written by an AI coding agent working under my direction, which is itself relevant to the topic, and built a small offline test harness for its report-integrity checks. Then I attacked those checks with 13 extra probes of my own.
 
 Everything below was executed offline and re-verified on November 26, 2026. The limits section is the part I most want you to read.
 
@@ -19,7 +19,7 @@ Evidence tags used below: **[tested]** means I executed it offline myself, with 
 | Grounding filter | rejects 6 of 8 evasion probes (strong baseline), but **claim-level fabrication survives**: a real evidence URL with an invented "CRITICAL RCE" impact is kept |
 | Report gate | blocks missing/malformed validation, but **fails open when its verifier can't load**, silently upstream, with a stderr warning in my fork |
 | My fork's changes | loud-failure warning + legacy-input guard (`f38eb12`), evidence contract (`6cf7443`), two-identity authz differential (`a7473e3`) |
-| Open in both | the fail-open policy itself, claim-to-evidence matching, URL normalization |
+| Open in both | the fail-open policy itself, URL normalization (claim-to-evidence matching now has a public fix, see the December 1 update) |
 | Cost and time | offline, $0 in API or tooling; two weeks of directed changes plus one day of independent re-verification |
 
 
@@ -163,7 +163,7 @@ except Exception:  # noqa: BLE001 - if the gate can't load, fail open loudly
 
 The comment says "loudly." Nothing is printed. The report goes through silently. My fork (commit f38eb12) adds an actual stderr warning naming the problem and the fix, but let me be precise: **this does not fix the fail-open.** The report is still allowed in both versions. The difference is that a human watching the logs now sees it happened. A real fix would fail closed or queue for review, and I have not implemented one.
 
-**2. Claim-level fabrication survives grounding.** A section that cites a real evidence URL but invents the impact, "CRITICAL RCE, full server root" over a confirmed SQLi, is kept. The filter grounds citations, not statements. Closing this needs claim-to-evidence matching, which is a harder problem than URL matching, and it is open in both upstream and my fork.
+**2. Claim-level fabrication survives grounding.** A section that cites a real evidence URL but invents the impact, "CRITICAL RCE, full server root" over a confirmed SQLi, is kept. The filter grounds citations, not statements. Closing this needs claim-to-evidence matching, which is a harder problem than URL matching. *December 1 update: a small claim-level fix and a before/after probe now exist publicly, see the update section below.*
 
 **3. Exact-string matching over-drops.** Uppercase the host, swap http to https, percent-encode a character, add a trailing slash, a *true* finding gets deleted. Failing closed is the safe direction, but it means the filter can silently erase real work, and there is no normalization layer.
 
@@ -174,7 +174,7 @@ The comment says "loudly." Nothing is printed. The report goes through silently.
 To be exact about who wrote what, because it matters for an article like this:
 
 - **Upstream (awarexone/Agentic-Bug-Hunter, PR #170 by shuvonsec):** the report gate, the grounding filter, and the deterministic verifier core.
-- **My fork, agent-assisted under my direction (Nov 2026):** the loud-failure warning and the legacy-input guard in the gate (`f38eb12`, public); an evidence-contract module and adversarial-falsifier scaffolding (`6cf7443`, public); two-identity IDOR/BOLA differential testing (`a7473e3`, public, implemented as a 679-line `tools/authz_diff.py` with contract tests; its benchmark numbers, recall 1.0 and 0 confirmed false positives, come from the commit record and were not re-run for this article); and the 13-fixture offline harness plus the 13 probes in this article (`fbead68`, local and unpushed, plus probe scripts).
+- **My fork, agent-assisted under my direction (Nov 2026):** the loud-failure warning and the legacy-input guard in the gate (`f38eb12`, private repo); an evidence-contract module and adversarial-falsifier scaffolding (`6cf7443`, private repo); two-identity IDOR/BOLA differential testing (`a7473e3`, private repo, implemented as a 679-line `tools/authz_diff.py` with contract tests; its benchmark numbers, recall 1.0 and 0 confirmed false positives, come from the commit record and were not re-run for this article); and the 13-fixture offline harness plus the 13 probes in this article (`fbead68`, private repo, plus probe scripts).
 
 Mapped gap by gap, with probe evidence carried over from the tables above:
 
@@ -182,22 +182,48 @@ Mapped gap by gap, with probe evidence carried over from the tables above:
 |---|---|---|---|
 | Silent fail-open when the verifier can't load | stderr warning naming the problem and the fix | `f38eb12` | monitoring added; the policy is still fail-open, **open** |
 | Upstream crashes (AttributeError) on legacy array validation.json | legacy-input guard, blocks cleanly | `f38eb12` | fixed in my fork; **open upstream** |
-| Claim-level fabrication (invented impact kept) | none yet |, | **open in both** |
+| Claim-level fabrication (invented impact kept) | claim classes must be backed by evidence on the section's own URL | [`78232ed`](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding/commit/78232ed) | fixed on a public branch for six claim classes, **not merged upstream** |
 | Over-dropping from exact-string matching (true findings deleted) | none yet |, | **open in both** |
 
-The honest summary: I did not invent the integrity architecture. I adopted it, hardened specific edges, and built the tests that show where it still breaks, including one break (claim-level fabrication) that neither upstream nor my fork fixes.
+The honest summary: I did not invent the integrity architecture. I adopted it, hardened specific edges, and built the tests that show where it still breaks, including one break (claim-level fabrication) that I have since patched on a public branch, for a fixed list of claim classes only.
 
-## Reproduction status
+## Update, December 1, 2026: claim-level fix with a public before/after
 
-What exists today is a **private reproduction bundle**, not a public repro: the harness lives in a local fork commit (fbead68) that has not been pushed (public fork still at `50dde31`, verified November 26, 2026 [documented: GitHub API]), and upstream has no `evals/` directory, so `git clone` + `pytest` does not reproduce this yet. To be exact about the run records: the public commit `50dde31` predates the harness entirely, it has no `evals/` directory at all [documented: GitHub API, November 26, 2026]; the 13-fixture expansion exists solely in the local commit `fbead68`. The bundle contains the pinned baseline source, the harness, the probe scripts, and the exact commands, and it was verified from a clean copy on November 26, 2026. Publishing it is a separate decision I haven't made; if and when the harness is pushed, this section becomes a one-command public repro.
+This section was added after the original article. Hashes here resolve in the public fork [Tawffik/Agentic-Bug-Hunter-claim-grounding](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding).
+
+**The change.** `Brain._ground_report_output` in upstream `82f4512` keeps a report section when its URLs and paths appear in the evidence. It never compares the claimed impact to that evidence. The fix (about 45 lines, commit [`78232ed`](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding/commit/78232ed)) makes each claimed class (rce, sqli, idor, cors, auth bypass, cve) require evidence wording for that class on a line that also contains one of the section's own URLs or paths.
+
+**The probe.** `probes/probe_claim_fabrication.py` feeds synthetic evidence and three candidate sections: an honest CORS claim, a fabricated RCE on a real URL, and a fabricated SQL injection on a real URL. Offline, no network, no model.
+
+| Build | Honest claim | Fabricated RCE | Fabricated SQLi | Wrong decisions |
+|---|---|---|---|---|
+| baseline + probe, [`6fccedf`](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding/commit/6fccedf) | kept | kept | kept | 2 of 3 |
+| fix, [`78232ed`](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding/commit/78232ed) | kept | rejected | rejected | 0 of 3 |
+
+I re-ran both builds on December 1, 2026 from a fresh anonymous clone of the public branch. The probe output matched the table. The full test suite on the fix branch was run again the same day: `1163 passed in 11.20s` [tested].
+
+**Reproduce.**
+
+    git clone -b fix/claim-level-grounding https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding
+    cd Agentic-Bug-Hunter-claim-grounding
+    python3 probes/probe_claim_fabrication.py      # fix: all correct
+    git checkout 6fccedf && python3 probes/probe_claim_fabrication.py   # baseline: 2 wrong
+
+**Limits.** The class list is a small fixed lexicon, so a claim outside it is not checked. This narrows the hole and does not close it. The probe uses synthetic evidence, not output from a live hunt, so it says nothing about false-positive rates in the field. Structured findings, with the class set by the verifier instead of matched in free text, would be a better design. The fix is on a branch of my fork: not merged upstream, and no upstream issue has been filed yet. This update does not change the fail-open finding above, which is a separate issue.
+
+**Who did what on this update.** [PENDING: owner to confirm before publishing this sentence.]
+
+## Reproduction status of the original tables
+
+The 13-fixture harness and 13 probes behind the original tables live in my private working fork, not in a public repo, and upstream has no `evals/` directory. So the original tables are **not** publicly reproducible; only the December 1 update above is. The public fork head `50dde31` mentioned at publication time is not in the public clone either. I verified the original harness from a clean private copy on November 26, 2026; I am not asking readers to take that on trust, which is why the update uses a public probe.
 
 ## Code and test records
 
 - Upstream source reads: `awarexone/Agentic-Bug-Hunter` main, `bughunter/brain.py:1400` (grounding filter), `:1768` (report gate), `:1778` (silent fail-open branch) [documented, November 26, 2026].
 - PR #170 attribution: merged October 2, 2026, commit `0f7db35` authored by Md Shariar Shanaz Shuvon [documented: GitHub API, November 26, 2026].
-- Fork commits: `f38eb12` (loud-failure warning + legacy-input guard), `6cf7443` (evidence-contract module + adversarial-falsifier scaffolding), and `a7473e3` (two-identity IDOR/BOLA differential testing, implemented with tests) are **public**, ancestors of the public head `50dde31` [documented: GitHub compare API, November 26, 2026]. Only `fbead68` (13-fixture harness + probe scripts) is **local and unpushed** [documented: absent from the public repo, November 26, 2026].
+- Fork commits `f38eb12`, `6cf7443`, `a7473e3`, `fbead68` and head `50dde31`: they were public ancestors of the fork head on November 26, 2026 [documented: GitHub compare API]; that working fork is now private and none of these hashes resolve in the public fork. The December 1 commits `6fccedf` and `78232ed` do resolve there.
 - Test runs: harness 13/13 from clean copies at 04:22, 05:17, and 06:00 EET on November 26, 2026; probes P1–P5 and A–H matching the tables in the same runs [tested].
-- Reproduction: private bundle (pinned baseline source, harness, probe scripts, exact commands), re-verified 06:00 EET November 26, 2026; publishing it is an owner decision not yet taken.
+- Reproduction: original tables, private bundle only (verified from a clean copy November 26, 2026). December 1 update, public: [https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding), branch `fix/claim-level-grounding`, anonymous clone, probe and `1163 passed` re-run December 1, 2026 [tested].
 
 ---
 

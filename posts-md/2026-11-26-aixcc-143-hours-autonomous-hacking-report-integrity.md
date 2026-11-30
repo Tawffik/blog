@@ -54,7 +54,7 @@ Nearly four in ten patches that looked green to every automated gate were wrong.
 
 ## What my own gate work does and does not survive of this
 
-In the previous post I tested the report-integrity gate of Agentic-Bug-Hunter on my public fork ([Tawffik/Agentic-Bug-Hunter](https://github.com/Tawffik/Agentic-Bug-Hunter), public head `50dde31`): what it catches (unverifiable claim patterns, missing reproduction evidence), what it misses, and what my directed changes altered, every claim there tied to a checkable record, with an offline probe suite whose results matched the published tables on re-run.
+In the previous post I tested the report-integrity gate of Agentic-Bug-Hunter on my fork (the working copy is now private; the public reproducible part is [Tawffik/Agentic-Bug-Hunter-claim-grounding](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding)): what it catches (unverifiable claim patterns, missing reproduction evidence), what it misses, and what my directed changes altered, every claim there tied to a checkable record, with an offline probe suite whose results matched the published tables on re-run.
 
 Mapping AIxCC's findings onto that work, honestly:
 
@@ -80,7 +80,7 @@ One disclosure, because it matters for how you weigh this: a 13-fixture offline 
 - Primary source: Zhang, Park, Fleischer et al., *SoK: DARPA's AI Cyber Challenge (AIxCC): Competition Design, Architectures, and Lessons Learned*, [arXiv:2602.07666v2](https://arxiv.org/html/2602.07666v2), February 2026. Independent academic analysis; not an official DARPA statement; some underlying data pending DARPA's public release.
 - Coverage: sections I through VII-D (fetch truncated there); section VIII (lessons) and appendices unread. Table values transcribed from the HTML text; large technique matrices were read as flattened text.
 - Most AIxCC vulnerabilities were hand-crafted synthetics inspired by historical N-days, plus a small number of real 0-days, generalization to fully organic vulnerabilities is the authors' open question, not a settled fact.
-- My fork claims: public head `50dde31` of [Tawffik/Agentic-Bug-Hunter](https://github.com/Tawffik/Agentic-Bug-Hunter) (GitHub API, November 26, 2026). Upstream: [awarexone/Agentic-Bug-Hunter](https://github.com/awarexone/Agentic-Bug-Hunter). The report-integrity subsystem is upstream work (PR #170), not mine, attribution details in the previous post.
+- My fork claims: at publication the fork head was `50dde31` (GitHub API, November 26, 2026); that working fork is now private. Public evidence: [Tawffik/Agentic-Bug-Hunter-claim-grounding](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding). Upstream: [awarexone/Agentic-Bug-Hunter](https://github.com/awarexone/Agentic-Bug-Hunter). The report-integrity subsystem is upstream work (PR #170), not mine, attribution details in the previous post.
 
 ---
 
@@ -96,4 +96,4 @@ One disclosure, because it matters for how you weigh this: a 13-fixture offline 
 
 المقال بيفصل بوضوح بين اللي الورقة قاسته واللي أنا بستنتجه، وبيحدد إيه اللي البوابة بتغطيه وإيه اللي لأ, البوابة طبقة ضرورية بس مش كافية، والمراجعة البشرية للصحة الدلالية مالهاش بديل لحد دلوقتي.
 
-*مصادر: الورقة على arXiv (الأقسام I-VII، القسم VIII والملاحق لم تُقرأ بسبب انقطاع الجلب)، وفورك [Tawffik/Agentic-Bug-Hunter](https://github.com/Tawffik/Agentic-Bug-Hunter) عند `50dde31`.*
+*مصادر: الورقة على arXiv (الأقسام I-VII، القسم VIII والملاحق لم تُقرأ بسبب انقطاع الجلب)، وفورك [Tawffik/Agentic-Bug-Hunter-claim-grounding](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding) (النسخة العامة).*
