@@ -1,7 +1,6 @@
 # Zero Track Blog
 
-Original security research, writeups and engineering notes from Zero Track Lab.
-Verified work only — every claim ties to a checkable record.
+Security research notes and engineering writeups from Zero Track Lab.
 
 **Live:** https://tawffik.github.io/blog/
 
