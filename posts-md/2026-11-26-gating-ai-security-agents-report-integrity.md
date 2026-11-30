@@ -211,7 +211,7 @@ I re-ran both builds on December 1, 2026 from a fresh anonymous clone of the pub
 
 **Limits.** The class list is a small fixed lexicon, so a claim outside it is not checked. This narrows the hole and does not close it. The probe uses synthetic evidence, not output from a live hunt, so it says nothing about false-positive rates in the field. Structured findings, with the class set by the verifier instead of matched in free text, would be a better design. The fix is on a branch of my fork: not merged upstream, and no upstream issue has been filed yet. This update does not change the fail-open finding above, which is a separate issue.
 
-**Who did what on this update.** The analysis and direction were mine; the implementation was done by an AI coding agent under my direction.
+**Who did what on this update.** The research, comparison, decisions and implementation were done by AI agents working under my direction. I set the goal.
 
 ## Reproduction status of the original tables
 
