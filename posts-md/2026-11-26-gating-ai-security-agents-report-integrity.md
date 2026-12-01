@@ -182,34 +182,37 @@ Mapped gap by gap, with probe evidence carried over from the tables above:
 |---|---|---|---|
 | Silent fail-open when the verifier can't load | stderr warning naming the problem and the fix | `f38eb12` | monitoring added; the policy is still fail-open, **open** |
 | Upstream crashes (AttributeError) on legacy array validation.json | legacy-input guard, blocks cleanly | `f38eb12` | fixed in my fork; **open upstream** |
-| Claim-level fabrication (invented impact kept) | claim classes must be backed by evidence on the section's own URL | [`78232ed`](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding/commit/78232ed) | fixed on a public branch for six claim classes, **not merged upstream** |
+| Claim-level fabrication (invented impact kept) | claim classes must be backed by evidence on the section's own URL | [`78232ed`](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding/commit/78232ed) | narrowed on a public branch for six claim classes (two known evasions remain), **not merged upstream** |
 | Over-dropping from exact-string matching (true findings deleted) | none yet |, | **open in both** |
 
-The honest summary: I did not invent the integrity architecture. I adopted it, hardened specific edges, and built the tests that show where it still breaks, including one break (claim-level fabrication) that I have since patched on a public branch, for a fixed list of claim classes only.
+The honest summary: I did not invent the integrity architecture. I adopted it, hardened specific edges, and built the tests that show where it still breaks, including one break (claim-level fabrication) that I have since narrowed on a public branch, for a fixed list of claim classes only; known evasions remain.
 
 ## Update, December 1, 2026: claim-level fix with a public before/after
 
 This section was added after the original article. Hashes here resolve in the public fork [Tawffik/Agentic-Bug-Hunter-claim-grounding](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding).
 
-**The change.** `Brain._ground_report_output` in upstream `82f4512` keeps a report section when its URLs and paths appear in the evidence. It never compares the claimed impact to that evidence. The fix (about 45 lines, commit [`78232ed`](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding/commit/78232ed)) makes each claimed class (rce, sqli, idor, cors, auth bypass, cve) require evidence wording for that class on a line that also contains one of the section's own URLs or paths.
+**The change.** `Brain._ground_report_output` in upstream `82f4512` keeps a report section when its URLs and paths appear in the evidence. It never compares the claimed impact to that evidence. The first version of the fix (about 45 lines, commit [`78232ed`](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding/commit/78232ed)) makes each claimed class (rce, sqli, idor, cors, auth bypass, cve) require evidence wording for that class on a line that also contains one of the section's own URLs or paths.
 
 **The probe.** `probes/probe_claim_fabrication.py` feeds synthetic evidence and three candidate sections: an honest CORS claim, a fabricated RCE on a real URL, and a fabricated SQL injection on a real URL. Offline, no network, no model.
 
 | Build | Honest claim | Fabricated RCE | Fabricated SQLi | Wrong decisions |
 |---|---|---|---|---|
 | baseline + probe, [`6fccedf`](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding/commit/6fccedf) | kept | kept | kept | 2 of 3 |
-| fix, [`78232ed`](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding/commit/78232ed) | kept | rejected | rejected | 0 of 3 |
+| fix, [`78232ed`](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding/commit/78232ed) | kept | rejected | rejected | 0 of 3 in this probe |
+| fix after review, [`7895d4a`](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding/commit/7895d4a) | kept | rejected | rejected | 0 of 3 in this probe |
 
-I re-ran both builds on December 1, 2026 from a fresh anonymous clone of the public branch. The probe output matched the table. The full test suite on the fix branch was run again the same day: `1163 passed in 11.20s` [tested].
+The fix blocks the 2 fabricated cases in this 3-case probe. It does not block every fabricated impact: a review found four further evasions. Two are fixed in [`3f02ea4`](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding/commit/3f02ea4) and have regression tests: evidence that is negated on its line ("not vulnerable to RCE") no longer counts as support, and the auth-bypass evidence pattern now needs "bypass" or a 403-to-200 transition instead of matching any "auth" or "403". Two still pass and are `xfail(strict)` tests in [`7895d4a`](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding/commit/7895d4a): a paraphrased impact with no claim keyword, and a claim class outside the six (stored XSS, for example).
+
+I re-ran both builds on December 1, 2026 from a fresh anonymous clone of the public branch. The probe output matched the table. The full test suite on the first fix commit ran the same day: `1163 passed in 11.20s` [tested]. On the branch head after review (`7895d4a`) it is `1166 passed, 2 xfailed in 10.38s` [tested, December 1, 2026, my own run].
 
 **Reproduce.**
 
     git clone -b fix/claim-level-grounding https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding
     cd Agentic-Bug-Hunter-claim-grounding
-    python3 probes/probe_claim_fabrication.py      # fix: all correct
+    python3 probes/probe_claim_fabrication.py      # fix: all correct (3-case probe only)
     git checkout 6fccedf && python3 probes/probe_claim_fabrication.py   # baseline: 2 wrong
 
-**Limits.** The class list is a small fixed lexicon, so a claim outside it is not checked. This narrows the hole and does not close it. The probe uses synthetic evidence, not output from a live hunt, so it says nothing about false-positive rates in the field. Structured findings, with the class set by the verifier instead of matched in free text, would be a better design. The fix is on a branch of my fork: not merged upstream, and no upstream issue has been filed yet. This update does not change the fail-open finding above, which is a separate issue.
+**Limits.** The class list is a small fixed lexicon, so a claim outside it, or a paraphrase with no keyword, is not checked (two `xfail` tests show this). This narrows the hole and does not close it. The probe uses synthetic evidence, not output from a live hunt, so it says nothing about false-positive rates in the field. Structured findings, with the class set by the verifier instead of matched in free text, would be a better design. The fix is on a branch of my fork: not merged upstream, and no upstream issue has been filed yet. This update does not change the fail-open finding above, which is a separate issue.
 
 **Who did what on this update.** The research, comparison, decisions and implementation were done by AI agents working under my direction. I set the goal.
 
@@ -223,7 +226,7 @@ The 13-fixture harness and 13 probes behind the original tables live in my priva
 - PR #170 attribution: merged October 2, 2026, commit `0f7db35` authored by Md Shariar Shanaz Shuvon [documented: GitHub API, November 26, 2026].
 - Fork commits `f38eb12`, `6cf7443`, `a7473e3`, `fbead68` and head `50dde31`: they were public ancestors of the fork head on November 26, 2026 [documented: GitHub compare API]; that working fork is now private and none of these hashes resolve in the public fork. The December 1 commits `6fccedf` and `78232ed` do resolve there.
 - Test runs: harness 13/13 from clean copies at 04:22, 05:17, and 06:00 EET on November 26, 2026; probes P1–P5 and A–H matching the tables in the same runs [tested].
-- Reproduction: original tables, private bundle only (verified from a clean copy November 26, 2026). December 1 update, public: [https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding), branch `fix/claim-level-grounding`, anonymous clone, probe and `1163 passed` re-run December 1, 2026 [tested].
+- Reproduction: original tables, private bundle only (verified from a clean copy November 26, 2026). December 1 update, public: [https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding](https://github.com/Tawffik/Agentic-Bug-Hunter-claim-grounding), branch `fix/claim-level-grounding`, anonymous clone, probe re-run and `1166 passed, 2 xfailed` on `7895d4a`, December 1, 2026 [tested].
 
 ---
 
