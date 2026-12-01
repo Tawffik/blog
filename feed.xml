@@ -5,6 +5,41 @@
     <link>https://tawffik.github.io/blog/</link>
     <description>Security research notes and engineering writeups from Zero Track Lab.</description>
     <item>
+      <title>What a quote-only furniture shop needs from its software</title>
+      <link>https://tawffik.github.io/blog/posts/what-a-quote-only-shop-needs.html</link>
+      <guid>https://tawffik.github.io/blog/posts/what-a-quote-only-shop-needs.html</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
+      <description>The shop does not show prices. That is not a missing feature. It is the business. Pola Furniture is a family workshop in Egypt that sells ready-made pieces and made-to-order ones.</description>
+    </item>
+    <item>
+      <title>Three ways to earn from security work, and what each one needs first</title>
+      <link>https://tawffik.github.io/blog/posts/three-ways-to-earn.html</link>
+      <guid>https://tawffik.github.io/blog/posts/three-ways-to-earn.html</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
+      <description>There are three realistic ways to earn from security work from Egypt right now: freelance testing for small businesses, bug bounty programmes, and teaching what you learn. They look like alternatives.</description>
+    </item>
+    <item>
+      <title>From zero to a first CVE: the routes that are actually open</title>
+      <link>https://tawffik.github.io/blog/posts/from-zero-to-a-first-cve.html</link>
+      <guid>https://tawffik.github.io/blog/posts/from-zero-to-a-first-cve.html</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
+      <description>I have a hunting harness and zero real findings. The harness runs: seven stages, a verify gate that kills decoys, a memory stage that catches duplicates, a human queue that never submits anything by itself.</description>
+    </item>
+    <item>
+      <title>A portfolio is a set of claims. Label every one.</title>
+      <link>https://tawffik.github.io/blog/posts/a-portfolio-is-a-set-of-claims.html</link>
+      <guid>https://tawffik.github.io/blog/posts/a-portfolio-is-a-set-of-claims.html</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
+      <description>A stranger gives your site about two minutes. In that time they are not reading, they are checking. Does this person actually do the thing the page says, or did they learn the vocabulary and stop there? Most junior security portfolios fail</description>
+    </item>
+    <item>
+      <title>A hunting harness is a gate, not a hunter</title>
+      <link>https://tawffik.github.io/blog/posts/a-hunting-harness-is-a-gate.html</link>
+      <guid>https://tawffik.github.io/blog/posts/a-hunting-harness-is-a-gate.html</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Every demo of an AI bug hunter shows the same moment: the agent finds something. The moment that decides whether the tool is worth anything comes later, and almost nobody shows it. It is the moment the agent decides not to report.</description>
+    </item>
+    <item>
       <title>Tests that pass when the server says no: a zero-budget contract CI for a knowledge platform that must refuse unsourced claims</title>
       <link>https://tawffik.github.io/blog/posts/zero-budget-contract-ci-negative-tests.html</link>
       <guid>https://tawffik.github.io/blog/posts/zero-budget-contract-ci-negative-tests.html</guid>
