@@ -19,6 +19,13 @@
       <description>There are three realistic ways to earn from security work from Egypt right now: freelance testing for small businesses, bug bounty programmes, and teaching what you learn. They look like alternatives.</description>
     </item>
     <item>
+      <title>Two implementations, one auth pipeline: a check-by-check comparison</title>
+      <link>https://tawffik.github.io/blog/posts/parity-auth-pipeline.html</link>
+      <guid>https://tawffik.github.io/blog/posts/parity-auth-pipeline.html</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Rewriting a service in another language is the easy part. Knowing the rewrite behaves the same is the hard part. The usual answer is to shadow real traffic: send the same requests to the old and the new code, compare the answers, and chase</description>
+    </item>
+    <item>
       <title>From zero to a first CVE: the routes that are actually open</title>
       <link>https://tawffik.github.io/blog/posts/from-zero-to-a-first-cve.html</link>
       <guid>https://tawffik.github.io/blog/posts/from-zero-to-a-first-cve.html</guid>
