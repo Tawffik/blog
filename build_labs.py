@@ -31,7 +31,7 @@ nav b{margin-right:18px}.seg button{white-space:nowrap}
 def page(name, title, desc, body, js, data):
     d = json.load(open(f'labs/data/{data}.json'))
     ph = d['meta'].get('placeholder', False)
-    inner = (f'<style>{CSS}</style><div id=root class="{"isph" if ph else ""}"><div class="tag mono" style="margin-top:36px">LAB · DRAFT, UNLISTED</div>'
+    inner = (f'<style>{CSS}</style><div id=root class="{"isph" if ph else ""}"><div class="tag mono" style="margin-top:36px">LAB</div>'
              + '<div class="lab-note ph mono">PLACEHOLDER DATA: random numbers so the layout can be reviewed. Not real results. Do not publish.</div>'
              + body + f'<script id=data type="application/json">{json.dumps(d,separators=(",",":"))}</script><div class=tip id=tip></div><script>{js}</script></div>')
     html = g['shell'](title + ' | Zero Track Lab', desc, inner)
