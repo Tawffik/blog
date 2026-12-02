@@ -135,8 +135,10 @@ table.t{width:100%;border-collapse:collapse;font:13px "IBM Plex Mono",monospace}
 table.t th{color:var(--m);font-weight:500}
 svg text{fill:var(--m);font:10.5px "IBM Plex Mono",monospace}svg .grid{stroke:var(--l)}
 .tip{position:fixed;pointer-events:none;background:var(--p);border:1px solid var(--l);padding:8px 10px;border-radius:8px;font:12px "IBM Plex Mono",monospace;display:none;z-index:9;max-width:260px}
-nav b{margin-right:18px}.seg button{white-space:nowrap}
-@media(max-width:700px){.cols{grid-template-columns:1fr}}
+nav b{margin-right:18px}.seg{max-width:100%;flex-wrap:wrap}.seg button{white-space:nowrap}
+table.t{margin-top:6px}.rw{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;border-top:1px solid var(--l);padding:10px 4px}.rw:first-child{border-top:0}.rt a{color:var(--t);text-decoration:none;border-bottom:1px solid var(--l)}.rt{min-width:0;overflow-wrap:anywhere}.rb{display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex:none;max-width:46%}
+.pill{font:11px "IBM Plex Mono",monospace;border:1px solid var(--l);border-radius:99px;padding:2px 9px;color:var(--m);text-align:center}.pill.n{color:var(--a);border-color:#ff6b3566}.pill.f{color:var(--w);border-color:#ffc53d66}.rows{border:1px solid var(--l);background:var(--p);border-radius:12px;padding:6px 14px}
+@media(max-width:700px){.rw{flex-direction:column}.rb{flex-direction:row;flex-wrap:wrap;align-items:flex-start;max-width:none}.cols{grid-template-columns:1fr}}
 </style><div id=root class=""><div class="tag mono" style="margin-top:36px">LAB</div><div class="lab-note ph mono">PLACEHOLDER DATA: random numbers so the layout can be reviewed. Not real results. Do not publish.</div>
 <h1 style="font-size:clamp(30px,5vw,48px)">Denylist drift timeline</h1>
 <p class=lead>LiteLLM keeps a hand-written list of request parameters that callers may not set. New parameters keep arriving in provider code. Each row below is one sensitive-looking name: the bar runs from the commit that introduced it to the commit that added it to the list, or to the end of the data if it never was.</p>

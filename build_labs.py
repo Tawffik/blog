@@ -25,8 +25,10 @@ table.t{width:100%;border-collapse:collapse;font:13px "IBM Plex Mono",monospace}
 table.t th{color:var(--m);font-weight:500}
 svg text{fill:var(--m);font:10.5px "IBM Plex Mono",monospace}svg .grid{stroke:var(--l)}
 .tip{position:fixed;pointer-events:none;background:var(--p);border:1px solid var(--l);padding:8px 10px;border-radius:8px;font:12px "IBM Plex Mono",monospace;display:none;z-index:9;max-width:260px}
-nav b{margin-right:18px}.seg button{white-space:nowrap}
-@media(max-width:700px){.cols{grid-template-columns:1fr}}
+nav b{margin-right:18px}.seg{max-width:100%;flex-wrap:wrap}.seg button{white-space:nowrap}
+table.t{margin-top:6px}.rw{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;border-top:1px solid var(--l);padding:10px 4px}.rw:first-child{border-top:0}.rt a{color:var(--t);text-decoration:none;border-bottom:1px solid var(--l)}.rt{min-width:0;overflow-wrap:anywhere}.rb{display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex:none;max-width:46%}
+.pill{font:11px "IBM Plex Mono",monospace;border:1px solid var(--l);border-radius:99px;padding:2px 9px;color:var(--m);text-align:center}.pill.n{color:var(--a);border-color:#ff6b3566}.pill.f{color:var(--w);border-color:#ffc53d66}.rows{border:1px solid var(--l);background:var(--p);border-radius:12px;padding:6px 14px}
+@media(max-width:700px){.rw{flex-direction:column}.rb{flex-direction:row;flex-wrap:wrap;align-items:flex-start;max-width:none}.cols{grid-template-columns:1fr}}
 '''
 def page(name, title, desc, body, js, data):
     d = json.load(open(f'labs/data/{data}.json'))
@@ -126,6 +128,48 @@ function draw(){document.querySelectorAll('#sort button').forEach(b=>b.classList
 $('sort').onclick=e=>{if(e.target.dataset.s){so=e.target.dataset.s;draw()}};window.onresize=draw;draw();
 '''
 
+
+HEUR_BODY = '''
+<h1 style="font-size:clamp(30px,5vw,48px)">Does the text heuristic find unauthenticated bugs?</h1>
+<p class=lead>To pick targets, a triage script reads an advisory's title and flags it "unauthenticated" when it contains phrases like "unauthenticated" or "authentication bypass". The advisory's own CVSS vector says whether login is required (PR:N means none). Here is the guess next to the answer, on every advisory we had.</p>
+<div class=ctl><div class=seg id=pf><button data-p=all class=on>Both projects</button><button data-p=litellm>litellm</button><button data-p=open-webui>open-webui</button></div></div>
+<div class=cols>
+ <div class=panel><h3>Where the vector exists</h3><div class=sub id=vn></div>
+  <table class=t id=cm></table><div class=sub id=cmnote style="margin-top:8px"></div></div>
+ <div class=panel><h3>Heuristic scores</h3><div class=sub>with 95% intervals, because the counts are tiny</div>
+  <div style="margin-top:10px"><div class=sub>Precision: flagged and really PR:N</div><div class=big id=pp></div><div class=sub id=pi></div></div>
+  <div style="margin-top:10px"><div class=sub>Recall: PR:N that it flagged</div><div class=big id=rp></div><div class=sub id=ri></div></div></div>
+</div>
+<div class=verdict id=verdict></div>
+<h2>Every advisory</h2>
+<div class=ctl><div class=seg id=rf><button data-r=all class=on>All</button><button data-r=flag>Flagged</button><button data-r=un>PR:N</button><button data-r=nov>No vector</button></div> <span class=sub id=rc></span></div>
+<div id=rows class=rows></div>
+<h2>Limits</h2>
+<div class=panel><p>Small samples: 37 advisories carry a vector and only 4 of them are PR:N. Intervals are wide, so "3 of 3" does not mean the heuristic is reliable. The 14 advisories with no vector cannot be scored: 5 are flagged, and a title alone does not tell us whether they need a login. A vector is the publisher's own rating and can be wrong. This is about triage, not about whether any bug exists or is reachable. Public advisory data only.</p><p class=sub id=meta></p></div>
+'''
+HEUR_JS = r'''
+const D=JSON.parse(document.getElementById('data').textContent),R=D.rows,$=i=>document.getElementById(i);
+let pf='all',rf='all';$('meta').textContent='Source: '+D.meta.source+'. Links go to the GitHub advisory.';
+function wil(k,n){if(!n)return null;const z=1.96,p=k/n,d=1+z*z/n,c=p+z*z/(2*n),m=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n));return[Math.max(0,(c-m)/d),Math.min(1,(c+m)/d)]}
+const pc=x=>Math.round(x*100)+'%',esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function draw(){document.querySelectorAll('#pf button').forEach(b=>b.classList.toggle('on',b.dataset.p==pf));document.querySelectorAll('#rf button').forEach(b=>b.classList.toggle('on',b.dataset.r==rf));
+ const S=R.filter(r=>pf=='all'||r.p==pf),V=S.filter(r=>r.pr),NV=S.filter(r=>!r.pr);
+ const TP=V.filter(r=>r.pr=='N'&&r.h).length,FP=V.filter(r=>r.pr!='N'&&r.h).length,FN=V.filter(r=>r.pr=='N'&&!r.h).length,TN=V.length-TP-FP-FN;
+ $('vn').textContent=`${V.length} of ${S.length} advisories have a CVSS vector`;
+ $('cm').innerHTML=`<tr><th></th><th>flagged</th><th>not flagged</th></tr><tr><td>PR:N (no login)</td><td>${TP}</td><td>${FN}</td></tr><tr><td>PR:L or PR:H</td><td>${FP}</td><td>${TN}</td></tr>`;
+ $('cmnote').textContent=`${NV.length} without a vector, ${NV.filter(r=>r.h).length} of them flagged: not scored.`;
+ const pr=wil(TP,TP+FP),rc=wil(TP,TP+FN);
+ $('pp').textContent=TP+FP?`${TP}/${TP+FP}`:'n/a';$('pi').textContent=pr?`${pc(pr[0])} to ${pc(pr[1])}`:'nothing flagged';
+ $('rp').textContent=TP+FN?`${TP}/${TP+FN}`:'n/a';$('ri').textContent=rc?`${pc(rc[0])} to ${pc(rc[1])}`:'no PR:N rows';
+ const un=TP+FN;$('verdict').innerHTML=un==0?`No PR:N advisories in this view, so there is nothing to find.`:
+  `In this view <b>${un}</b> of <b>${V.length}</b> scored advisories need no login (${pc(un/V.length)}). The heuristic caught <b>${TP}</b> of them and raised <b>${FP}</b> false alarms. ${FN?`It missed ${FN}. `:''}${TP+FP+FN<10?'That is too small a sample to call it reliable.':''}`;
+ let L=S.filter(r=>rf=='all'||(rf=='flag'&&r.h)||(rf=='un'&&r.pr=='N')||(rf=='nov'&&!r.pr));L.sort((a,b)=>b.d.localeCompare(a.d));
+ $('rc').textContent=L.length+' shown';
+ $('rows').innerHTML=L.map(r=>`<div class=rw><div class=rt><a href="https://github.com/advisories/${r.id}" rel="noopener">${esc(r.t)}</a><div class=sub>${r.p} · ${r.d} · ${r.sev}</div></div><div class=rb><span class="pill ${r.pr=='N'?'n':''}">${r.pr?'PR:'+r.pr:'no vector'}</span><span class="pill ${r.h?'f':''}">${r.h?'flagged: '+esc(r.ph):'not flagged'}</span></div></div>`).join('')}
+$('pf').onclick=e=>{if(e.target.dataset.p){pf=e.target.dataset.p;draw()}};$('rf').onclick=e=>{if(e.target.dataset.r){rf=e.target.dataset.r;draw()}};draw();
+'''
+
 page('replay','Honest replay lab','Move a threshold and compare a cluster alert with a baseline, on train and holdout data.',REPLAY_BODY,REPLAY_JS,'replay')
 page('denylist','Denylist drift timeline','How long sensitive parameters existed in provider code before reaching a hand-written denylist.',DENY_BODY,DENY_JS,'denylist')
+page('heuristic','Does the text heuristic find unauthenticated bugs?','A title-based unauthenticated flag compared with the CVSS vector on 52 public advisories, with intervals.',HEUR_BODY,HEUR_JS,'heuristic')
 print('built')
