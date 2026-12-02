@@ -30,7 +30,7 @@
       <link>https://tawffik.github.io/writing/gating-ai-security-agents-report-integrity/</link>
       <guid>https://tawffik.github.io/writing/gating-ai-security-agents-report-integrity/</guid>
       <pubDate>Thu, 26 Nov 2026 00:00:00 +0000</pubDate>
-      <description>AI security agents can now write bug-bounty reports. The obvious question nobody likes to ask: how do you stop the agent from writing a report about</description>
+      <description>Reproduce: the public, runnable part is the fork Tawffik/Agentic-Bug-Hunter-claim-grounding (branch fix/claim-level-grounding ). The original tables</description>
     </item>
     <item>
       <title>DARPA ran 143 hours of fully autonomous AI hacking. The scoreboard hid the most important number.</title>
