@@ -112,3 +112,5 @@ html{scroll-padding-top:84px}
 .pb table{display:block;max-width:100%;overflow-x:auto}
 .pb pre,.pb code,.pb img{max-width:100%}
 .pb{overflow-wrap:anywhere}
+
+/*light-patch*/[data-theme=light] .pb{color:#2A2D33}[data-theme=light] .pb a{border-bottom-color:#c2410c66}
