@@ -12,6 +12,7 @@ CSS = '''
 .ctl label b{color:var(--a)}input[type=range]{width:100%;accent-color:var(--a)}
 .seg{display:inline-flex;border:1px solid var(--l);border-radius:8px;overflow:hidden}.seg button{background:var(--p);color:var(--m);border:0;padding:6px 14px;font:13px "IBM Plex Mono",monospace;cursor:pointer}
 .seg button.on{background:var(--a);color:#fff}
+@media(pointer:coarse),(max-width:700px){.seg button{min-height:40px;padding:8px 16px}input[type=range]{height:32px}}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .panel{border:1px solid var(--l);background:var(--p);border-radius:12px;padding:18px}
 .panel h3{margin:0 0 4px;font:600 13px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--m)}
