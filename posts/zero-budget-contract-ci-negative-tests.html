@@ -1,25 +1,113 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Most test suites answer one question: does the happy path work. This article is about the opposite question, and why it matters more for a security knowled">
-<title>Tests that pass when the server says no: a zero-budget contract CI for a knowledge platform that must refuse unsourced claims — Zero Track Blog</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0e11'/%3E%3Ctext x='6' y='22' font-family='monospace' font-size='14' font-weight='bold' fill='%23a3d426'%3EZT%3C/text%3E%3Crect x='21' y='18' width='6' height='3' fill='%23a3d426'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../static/fonts.css?v=1">
-<link rel="stylesheet" href="../static/style.css?v=1">
-<link rel="alternate" type="application/rss+xml" title="Zero Track Blog" href="https://tawffik.github.io/blog/feed.xml">
-</head>
-<body>
-<header><nav class="nav" id="nav" data-base="../"></nav></header>
-<main class="post-page">
-  <p style="margin-bottom:18px"><a href="../index.html">&larr; All posts</a></p>
-  <div class="hero">
-  <p class="eyebrow">Research · 2026-11-26</p>
-  <h1>Tests that pass when the server says no: a zero-budget contract CI for a knowledge platform that must refuse unsourced claims</h1>
-  <p class="sub">Published November 26, 2026 · Labels: CASE_STUDY (private code), PERSONAL_PROJECT · Arabic summary at the end (ملخص عربي في الآخر).</p>
-  </div>
-  <article class="post">
+<!doctype html><html lang="en"><meta charset="utf-8"><script>try{var t=localStorage.getItem("zt-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Most test suites answer one question: does the happy path work. This article is about the opposite question, and why it matters more for a security knowled"><link rel="alternate" type="application/rss+xml" title="Zero Track Blog" href="https://tawffik.github.io/blog/feed.xml"><title>Tests that pass when the server says no: a zero-budget contract CI for a knowledge platform that must refuse unsourced claims | Tawfik Soliman</title><style>
+:root{--bg:#08090A;--p:#121316;--l:#1f2125;--t:#F2F3F5;--m:#A6ABB2;--a:#FF6B35;--w:#FFC53D;--r:#F2788A;--c:#3DD68C}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.6 Inter,"Helvetica Neue",system-ui,sans-serif}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+nav{display:flex;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--l);font-size:14px}
+nav b{font-family:"IBM Plex Mono",monospace}nav b i{color:var(--a);font-style:normal}nav span{color:var(--m)}
+.hero{padding:72px 0 40px;background:radial-gradient(600px 240px at 85% 0,#ff6b3526,transparent)}
+.tag{color:var(--a);font:12px "IBM Plex Mono",monospace;letter-spacing:.14em}
+h1{font-size:clamp(38px,7vw,72px);line-height:1.02;margin:14px 0 18px;letter-spacing:-.035em;font-weight:600}
+h1 em{font:italic 400 1.08em Georgia,"Times New Roman",serif;background:linear-gradient(90deg,#fff,#FF6B35,#FFC53D,#fff);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 7s linear infinite}
+.lead{color:var(--m);max-width:640px;font-size:18px}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.stat{border:1px solid var(--l);background:var(--p);border-radius:10px;padding:12px 18px}
+.stat b{display:block;font:600 26px "IBM Plex Mono",monospace;color:var(--a)}.stat span{color:var(--m);font-size:12px}
+h2{font-size:13px;letter-spacing:.14em;color:var(--m);font:12px "IBM Plex Mono",monospace;margin:56px 0 14px;text-transform:uppercase}
+.ledger{border:1px solid var(--l);border-radius:12px;overflow:hidden}
+.row{display:grid;grid-template-columns:1.6fr 1.2fr 130px;gap:12px;align-items:center;padding:13px 18px;border-top:1px solid var(--l);background:var(--p)}
+.row:first-child{border-top:0}.row:hover{background:#15171c}
+.row small{color:var(--m)}
+.st{font:12px "IBM Plex Mono",monospace;padding:3px 10px;border-radius:99px;border:1px solid;text-align:center}
+.Active{color:var(--a);border-color:#ff6b3566}.Developing{color:var(--w);border-color:#ffc53d66}.Planned{color:var(--c);border-color:#3dd68c66}.Deferred{color:var(--m);border-color:var(--l)}
+.labels{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.lab{border:1px solid var(--l);background:var(--p);border-radius:10px;padding:14px}
+.lab b{font:600 13px "IBM Plex Mono",monospace;color:var(--a)}.lab p{margin:6px 0 0;color:var(--m);font-size:13px;line-height:1.4}
+.not{border:1px dashed #f2788a66;border-radius:12px;padding:20px;background:#f2788a0d}
+.not b{color:var(--r);font:13px "IBM Plex Mono",monospace}.not p{margin:8px 0 0;color:var(--m)}
+.proj{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{border:1px solid var(--l);background:var(--p);border-radius:12px;padding:20px}.card h3{margin:0 0 6px}.card p{color:var(--m);margin:0}
+footer{margin:72px 0 40px;padding-top:20px;border-top:1px solid var(--l);color:var(--m);font-size:13px}
+@media(max-width:640px){.row{grid-template-columns:1fr auto}.row small{display:none}.hero{padding-top:44px}}
+
+@keyframes sheen{to{background-position:-250% 0}}
+@keyframes aurora{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-6%,8%) scale(1.15)}}
+@keyframes blink{50%{opacity:0}}
+.hero{position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-10%;top:-30%;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,#ff6b3533,#ffc53d10 45%,transparent 70%);filter:blur(30px);animation:aurora 18s ease-in-out infinite;pointer-events:none}
+.hero>*{position:relative}
+.tag:after{content:"_";animation:blink 1s steps(1) infinite}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0ms)}
+.rv.in{opacity:1;transform:none}
+.row{transition:background .2s,padding-left .2s}.row:hover{padding-left:24px}
+.card,.lab,.stat{transition:transform .25s cubic-bezier(.2,.7,.2,1),border-color .25s}.card:hover,.lab:hover,.stat:hover{transform:translateY(-3px);border-color:#ff6b3599}
+.Active{background:#ff6b3514}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+
+nav::before{content:"";position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100vw;background:var(--bg);z-index:-1}
+nav{position:sticky;top:0;background:var(--bg);-webkit-backdrop-filter:blur(18px) saturate(1.15);backdrop-filter:blur(18px) saturate(1.15);z-index:5;box-shadow:0 1px 0 #ffffff0d}
+nav .links{display:flex;gap:22px}nav a{color:var(--m);text-decoration:none;cursor:pointer;transition:color .2s;padding:2px 0;border-bottom:1px solid transparent}
+nav a:hover{color:var(--t)}nav a.on{color:var(--t);border-color:var(--a)}
+.view{display:none}.view.on{display:block;animation:fi .5s cubic-bezier(.2,.7,.2,1)}@keyframes fi{from{opacity:0;transform:translateY(10px)}}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.card a{color:var(--a);text-decoration:none;font:13px "IBM Plex Mono",monospace}
+.post{display:block;text-decoration:none;color:inherit;border:1px solid var(--l);background:var(--p);border-radius:12px;padding:20px;margin-bottom:12px;transition:transform .25s,border-color .25s}.post:hover{transform:translateY(-3px);border-color:#ff6b3599}
+.post time{font:12px "IBM Plex Mono",monospace;color:var(--m)}.post h3{margin:6px 0}.post p{margin:0;color:var(--m)}
+.cta{display:inline-block;margin-top:24px;padding:10px 18px;border-radius:99px;background:var(--t);color:#08090A;text-decoration:none;font-weight:600;font-size:14px}
+.cta.g{background:transparent;color:var(--t);border:1px solid var(--l);margin-left:8px}
+.kb .card b{font:600 28px "IBM Plex Mono",monospace;color:var(--a);display:block}
+@media(max-width:640px){nav .links{gap:10px;font-size:12.5px;flex-wrap:wrap}nav{flex-wrap:wrap;gap:8px}}
+
+.menu{display:none;background:none;border:1px solid var(--l);color:var(--t);border-radius:8px;padding:6px 12px;font:13px "IBM Plex Mono",monospace;cursor:pointer}
+@media(max-width:760px){.menu{display:block}nav .links{display:none;width:100%;flex-direction:column;gap:2px;padding:8px 0}nav.open .links{display:flex}nav .links a{padding:10px 4px}nav{flex-wrap:wrap}}
+.view{display:block!important;animation:fi .5s cubic-bezier(.2,.7,.2,1)}
+:root[data-theme=light]{--bg:#FAFAF7;--p:#FFFFFF;--l:#E3E0D8;--t:#15171A;--m:#5B6068;--a:#C2410C;--w:#9A6700;--r:#B4233E;--c:#17744A}
+[data-theme=light] nav{background:var(--bg)}[data-theme=light] .row:hover{background:#F3F1EA}
+[data-theme=light] .cta{color:var(--bg)}[data-theme=light] .cta.g{color:var(--t)}[data-theme=light] h1 em{background-image:linear-gradient(90deg,#15171A,#C2410C,#9A6700,#15171A)}
+[data-theme=light] .hero:before{opacity:.35}
+.tools{display:flex;gap:8px;align-items:center}
+.theme{background:none;border:1px solid var(--l);color:var(--t);border-radius:8px;padding:6px 12px;font:13px "IBM Plex Mono",monospace;cursor:pointer}
+@media(min-width:761px){.tools{order:3}nav{align-items:center}}
+.tl{position:relative;margin:0;padding:0 0 0 22px;list-style:none;border-left:1px solid var(--l)}
+.tl li{position:relative;padding:0 0 22px}.tl li:before{content:"";position:absolute;left:-28px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--a)}
+.tl time{font:12px "IBM Plex Mono",monospace;color:var(--a)}.tl b{display:block;margin:2px 0}.tl span{color:var(--m);font-size:14px}.tl a{color:var(--t)}
+.tlnote{color:var(--m);font-size:13px;margin-top:4px}
+.pc{display:grid;grid-template-columns:150px 1fr;gap:18px;text-decoration:none;color:inherit;border:1px solid var(--l);background:var(--p);border-radius:12px;padding:14px;margin-bottom:12px;transition:transform .25s,border-color .25s}
+.pc:hover{transform:translateY(-3px);border-color:#ff6b3599}
+.cov{border-radius:8px;min-height:110px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(120px 90px at 80% 10%,#ff6b3555,transparent),linear-gradient(160deg,#1a1c20,#0d0e10);color:#F2F3F5}
+.cov i{font:600 11px "IBM Plex Mono",monospace;letter-spacing:.12em;color:#FF8A5C;font-style:normal}.cov em{font:italic 400 34px Georgia,serif;font-style:italic}
+.pm{font:12px "IBM Plex Mono",monospace;color:var(--m)}.pc h3{margin:6px 0}.pc p{margin:0;color:var(--m)}
+@media(max-width:640px){.pc{grid-template-columns:1fr}.cov{min-height:70px;flex-direction:row;align-items:center}}
+html{scroll-padding-top:84px}
+.backlink{display:inline-block;margin-top:26px;font:13px "IBM Plex Mono",monospace;color:var(--m);text-decoration:none}
+.backlink:hover{color:var(--t)}
+.phead{padding:56px 0 8px}
+.phead .pm{margin-top:14px}
+.pb{font-size:16.5px;line-height:1.78;color:#D3D6DB;max-width:760px}
+.pb h2{font:600 24px Inter,"Helvetica Neue",system-ui,sans-serif;letter-spacing:-.01em;color:var(--t);text-transform:none;margin:46px 0 12px}
+.pb h3{font:600 18px Inter,"Helvetica Neue",system-ui,sans-serif;color:var(--t);text-transform:none;letter-spacing:0;margin:32px 0 8px}
+.pb p{margin:16px 0}
+.pb a{color:var(--a);text-decoration:none;border-bottom:1px solid #ff6b3544}
+.pb a:hover{border-color:var(--a)}
+.pb code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13.5px;background:var(--p);border:1px solid var(--l);border-radius:5px;padding:1px 6px}
+.pb pre{background:var(--p);border:1px solid var(--l);border-radius:10px;padding:16px 18px;overflow-x:auto;margin:20px 0}
+.pb pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.6}
+.pb ul,.pb ol{padding-inline-start:26px;margin:16px 0}
+.pb li{margin:7px 0}
+.pb blockquote{border-inline-start:2px solid var(--a);margin:20px 0;padding:6px 16px;color:var(--m);background:var(--p);border-radius:0 8px 8px 0}
+.pb img{max-width:100%;border-radius:10px;border:1px solid var(--l)}
+.pb table{border-collapse:collapse;font-size:14px;margin-top:18px;background:var(--p);border:1px solid var(--l);border-radius:10px}
+.pb th,.pb td{border-bottom:1px solid var(--l);padding:11px 14px;text-align:start;vertical-align:top}
+.pb th{font:600 11px "IBM Plex Mono",monospace;letter-spacing:.1em;color:var(--m);text-transform:uppercase}
+/* post tables wider than the viewport scroll inside their own box */
+.pb table{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden}
+.pb .ar{direction:rtl;text-align:right;font-size:17px;border-top:1px solid var(--l);margin-top:44px;padding-top:26px}
+.pb .ar h2{font-size:20px}
+.src{margin-top:44px;padding-top:18px;border-top:1px solid var(--l);color:var(--m);font-size:13px}
+.src a{color:var(--m);text-decoration:underline}
+@media(max-width:640px){.phead{padding-top:36px}}
+</style><body><div class="wrap"><nav><b>ZeroTrack<i>_</i></b><div class="tools"><button class="theme" aria-label="Toggle light or dark theme">Light/Dark</button><button class="menu" aria-label="Menu">Menu</button></div><div class="links"><a href="/">Home</a><a href="/work/">Work</a><a href="/writing/" class=on>Writing</a><a href="/receipts/">Receipts</a><a href="/casebook/">Casebook</a><a href="/bench/">Bench</a><a href="/process/">Process</a><a href="/knowledge/">Knowledge</a></div></nav><header class="phead"><div class="tag">CASE STUDY</div><h1 style="font-size:clamp(30px,5vw,52px)">Tests that pass when the server says no: a zero-budget contract CI for a knowledge platform that must refuse unsourced claims</h1><div class="pm">November 26, 2026 &middot; about 9 min read &middot; CASE_STUDY, PERSONAL_PROJECT</div></header>
+<article class="pb">
 <p>Most test suites answer one question: does the happy path work. This article is about the opposite question, and why it matters more for a security knowledge platform: does the system actually refuse what it promises to refuse, on every commit, for zero dollars.</p><p>The subject is the contract CI of my knowledge-platform project (private repository, commit <code>10ae799</code>, November 26, 2026). The platform stores security knowledge, project metrics and review decisions. Its governing rule, written into the API contract itself, is that every claim on screen carries replayable evidence: a knowledge entry must name a source and a check date, a metric run must name the command that produced it, a review decision must name its reason. A rule like that is a promise. A promise you never attack is marketing, so the CI attacks it three different ways, in about five seconds, with no external services.</p><p>The repository is private, so instead of links you get the load-bearing code verbatim, and an independent replay I ran on a clean checkout today. Evidence tags: <strong>[tested]</strong> means I executed it myself on November 26, 2026, <strong>[documented]</strong> means it comes from a source file at the stated commit.</p><h2 id="results-at-a-glance">Results at a glance</h2><table><tbody><tr class="odd"><td>Subject</td><td>contract CI of the knowledge-platform repo (private), commit <code>10ae799</code> [documented: git log, November 26, 2026]</td></tr><tr class="even"><td>Shape</td><td>one command, <code>./ci_offline.sh</code>: lint, then 17 offline tests, then 8 live negative tests against an ephemeral server [documented: <code>contract/ci_offline.sh</code>]</td></tr><tr class="odd"><td>Governing rule</td><td>no knowledge entry without <code>source_url</code> + <code>checked_at</code>, no metric run without <code>run_command</code>, no review without <code>reason</code>, verification label restricted to <code>tested</code> / <code>documented</code> / <code>untested</code> [documented: <code>contract/openapi.yaml</code>]</td></tr><tr class="even"><td>Independent replay</td><td>cloned fresh, ran the script: <code>17 passed</code> offline, <code>8 passed</code> live negative, <code>CI RESULT: PASS</code>, 5.3 s wall on a free sandbox <strong>[tested, November 26, 2026]</strong></td></tr><tr class="odd"><td>External dependencies</td><td>none by construction: random localhost port, throwaway SQLite deleted after the run, no accounts, no API keys [documented: script header; consistent with my run output]</td></tr><tr class="even"><td>Cost</td><td>$0</td></tr><tr class="odd"><td>What it does not prove</td><td>platform correctness beyond the contract surface; see the limits section</td></tr></tbody></table><h2 id="the-contract-is-the-product">The contract is the product</h2><p>The API surface is deliberately small: five paths, <code>/projects</code>, <code>/projects/{slug}</code>, <code>/knowledge</code>, <code>/ledger</code>, <code>/reviews</code> [documented: <code>contract/openapi.yaml</code>, 199 lines]. The contract's own description states the governing principle (originally written in Arabic): every claim on screen has replayable evidence (an Evidence plus a MetricRun), and every knowledge entry carries a verification label, a source and a check date.</p><p>That principle becomes three concrete refusal requirements, and each one has a test that fails if the server stops refusing:</p><div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true"></a><span class="kw">def</span> test_knowledge_entry_without_source_rejected():</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true"></a>    <span class="co">&quot;&quot;&quot;إدخال معرفة بلا source_url/checked_at يُرفض — الصدق هيكلي.&quot;&quot;&quot;</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true"></a>    r <span class="op">=</span> CLIENT.post(<span class="st">&quot;/knowledge&quot;</span>, json<span class="op">=</span>{</span>
@@ -57,11 +145,7 @@ CI RESULT: PASS (lint see above, 17 offline + 8 live negative)
 <span id="cb3-14"><a href="#cb3-14" aria-hidden="true"></a><span class="bu">kill</span> <span class="st">&quot;</span><span class="va">$(</span><span class="fu">cat</span> /tmp/kp-ci-uvicorn.pid<span class="va">)</span><span class="st">&quot;</span> <span class="op">2&gt;</span>/dev/null</span>
 <span id="cb3-15"><a href="#cb3-15" aria-hidden="true"></a><span class="fu">rm</span> -f /tmp/kp-ci-uvicorn.pid <span class="st">&quot;</span><span class="va">$DB_PATH</span><span class="st">&quot;</span> /tmp/platform-ref.db</span></code></pre></div><p>Three decisions worth stealing:</p><ol><li><strong>Random port from the OS, not a hardcoded one.</strong> The script asks the kernel for a free port instead of assuming <code>:8000</code> is free. The suite works on a machine where something else is already running, which is exactly the machine a contributor has.</li><li><strong>A throwaway database, deleted on exit.</strong> <code>platform-ref-ci.db</code> is created fresh and removed after the run. No seed state leaks between runs, so a green run today means the same thing as a green run last week. Test suites that accumulate state are quietly comparing against history, not against the contract.</li><li><strong>Declared skips, never silent passes.</strong> If ruff is missing the script prints <code>SKIP lint: ruff not installed (declared skip, not a pass)</code> and continues. If the server never comes up, the script fails loudly with the uvicorn log instead of letting the negative suite skip green. The difference between "we did not check" and "we checked and it passed" is preserved in the output, which is the same evidence discipline this blog applies to security claims, enforced by a shell script.</li></ol><p>The reference implementation itself is 273 lines of FastAPI plus raw SQLite [documented: <code>contract/reference/app.py</code>]: no accounts, no ORM, no hosted anything. The whole gate, contract plus implementation plus 25 tests, runs on any laptop with Python 3.11 in about five seconds. When your budget is zero, "the CI needs a staging environment" is not a constraint, it is a design error.</p><h2 id="limits-stated-before-someone-else-states-them">Limits, stated before someone else states them</h2><ul><li><strong>25 tests over 5 paths is evidence about the contract surface, not proof the platform is correct.</strong> It says nothing about performance, concurrency, injection beyond the validated fields, or any endpoint outside the contract. A lesson I keep pinned in the portfolio's notes applies verbatim: a passing test count is evidence about behavior, not a completion claim, and "17 offline + 8 live" only means something with its scope attached [documented: portfolio <code>notes/lessons-learned.md</code>].</li><li><strong>The repo is private, so the replay is not open to you.</strong> The method is fully visible above and the run is re-executed by me with date and commit, but that is reported evidence, not a link you can click. Publishing the repo is a separate decision I have not made yet.</li><li><strong>The negative suite pins status codes (400/422), not error quality.</strong> A server that rejects with an unhelpful message still passes. Error-contract testing is a known gap.</li><li><strong>The reference server is a reference, not production.</strong> It gates the first implementation version against the contract (its stated role as an acceptance gate: 8/8 must pass), and SQLite plus uvicorn is a deliberately minimal stand-in.</li><li><strong>My replay ran on a machine with network access;</strong> the script opened no external connections by construction (localhost only, no credentials, no remote fetches in the run output), but I did not rerun it inside a network namespace. The honest claim is "no external services by construction, observed none in my run", not "proven offline".</li></ul>
 <div class="post-ar" dir="rtl" lang="ar"><h2 id="ملخص-عربي">ملخص عربي</h2><p>الموضوع: الـ CI بتاع منصة المعرفة (ريبو خاص، كوميت <code>10ae799</code>). القاعدة الحاكمة في العقد: كل ادعاء على الشاشة ليه دليل قابل للتكرار، يعني ممنوع إدخال معرفة من غير مصدر وتاريخ فحص، وممنوع تشغيلة من غير أمر تشغيل، وممنوع قرار مراجعة من غير سبب. القاعدة من غير اختبار يهاجمها تبقى كلام، فالـ CI بيهاجمها بثلاث طبقات: سكيما أوفلاين (العقد نفسه بيرفض الحمولات الفاسدة)، تطابق (الخادم المرجعي مطابق للعقد في الاتجاهين، مفيش مسارات زيادة ولا ناقصة)، وسالب حي (٨ اختبارات بتنجح بس لما الخادم يرفض فعلًا بـ 400/422). شغّلت السكريبت بنفسي على نسخة نضيفة النهارده: lint نضيف، 17 أوفلاين نجحوا، 8 سالب حي نجحوا، النتيجة PASS في 5.3 ثانية، وبلا أي خدمة خارجية: بورت عشوائي من النظام وقاعدة SQLite مؤقتة بتتمسح بعد الجولة، يعني التكلفة صفر فعلًا. الحدود بصراحة: دي شهادة على سطح العقد مش إثبات إن المنصة سليمة كليًا، والريبو خاص فالتكرار متاحش للقارئ لسه، وقرار النشر لسه ماتخدش.</p></div>
-  </article>
-  <div class="post-source">Source markdown: <a href="https://github.com/Tawffik/blog/blob/main/posts-md/2026-11-26-zero-budget-contract-ci-negative-tests.md" target="_blank" rel="noopener">posts-md/2026-11-26-zero-budget-contract-ci-negative-tests.md ↗</a></div>
-</main>
-<footer><div class="in">Zero Track Sec · understand before you break ·
-<a href="https://github.com/Tawffik" target="_blank" rel="noopener">GitHub: Tawffik ↗</a></div></footer>
-<script src="../static/nav.js?v=1"></script>
-</body>
-</html>
+</article>
+<div class="src">Source markdown: <a href="https://github.com/Tawffik/blog/blob/main/posts-md/2026-11-26-zero-budget-contract-ci-negative-tests.md" target="_blank" rel="noopener">posts-md/2026-11-26-zero-budget-contract-ci-negative-tests.md &nearr;</a></div>
+<a class="backlink" href="/blog/">&larr; All writing</a>
+<footer class="mono">tawffik.github.io &middot; tawfiksoleman77@gmail.com &middot; source: github.com/Tawffik</footer></div><script>document.querySelector('.theme').onclick=()=>{const r=document.documentElement,n=r.getAttribute('data-theme')==='light'?'dark':'light';r.setAttribute('data-theme',n);try{localStorage.setItem('zt-theme',n)}catch(e){}};document.querySelector('.menu').onclick=()=>document.querySelector('nav').classList.toggle('open');</script></body></html>

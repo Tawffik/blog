@@ -1,32 +1,116 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Rewriting a service in another language is the easy part. Knowing the rewrite behaves the same is the hard part. The usual answer is to shadow real traffic">
-<title>Two implementations, one auth pipeline: a check-by-check comparison — Zero Track Blog</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0e11'/%3E%3Ctext x='6' y='22' font-family='monospace' font-size='14' font-weight='bold' fill='%23a3d426'%3EZT%3C/text%3E%3Crect x='21' y='18' width='6' height='3' fill='%23a3d426'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../static/fonts.css?v=1">
-<link rel="stylesheet" href="../static/style.css?v=1">
-<link rel="alternate" type="application/rss+xml" title="Zero Track Blog" href="https://tawffik.github.io/blog/feed.xml">
-</head>
-<body>
-<header><nav class="nav" id="nav" data-base="../"></nav></header>
-<main class="post-page">
-  <p style="margin-bottom:18px"><a href="../index.html">&larr; All posts</a></p>
-  <div class="hero">
-  <p class="eyebrow">Research · 2026-12-01</p>
-  <h1>Two implementations, one auth pipeline: a check-by-check comparison</h1>
-  <p class="sub">Published December 1, 2026 · Labels: SECURITY_RESEARCH, EVIDENCE_REVIEW</p>
-  </div>
-  <article class="post">
+<!doctype html><html lang="en"><meta charset="utf-8"><script>try{var t=localStorage.getItem("zt-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Rewriting a service in another language is the easy part. Knowing the rewrite behaves the same is the hard part. The usual answer is to shadow real traffic"><link rel="alternate" type="application/rss+xml" title="Zero Track Blog" href="https://tawffik.github.io/blog/feed.xml"><title>Two implementations, one auth pipeline: a check-by-check comparison | Tawfik Soliman</title><style>
+:root{--bg:#08090A;--p:#121316;--l:#1f2125;--t:#F2F3F5;--m:#A6ABB2;--a:#FF6B35;--w:#FFC53D;--r:#F2788A;--c:#3DD68C}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.6 Inter,"Helvetica Neue",system-ui,sans-serif}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+nav{display:flex;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--l);font-size:14px}
+nav b{font-family:"IBM Plex Mono",monospace}nav b i{color:var(--a);font-style:normal}nav span{color:var(--m)}
+.hero{padding:72px 0 40px;background:radial-gradient(600px 240px at 85% 0,#ff6b3526,transparent)}
+.tag{color:var(--a);font:12px "IBM Plex Mono",monospace;letter-spacing:.14em}
+h1{font-size:clamp(38px,7vw,72px);line-height:1.02;margin:14px 0 18px;letter-spacing:-.035em;font-weight:600}
+h1 em{font:italic 400 1.08em Georgia,"Times New Roman",serif;background:linear-gradient(90deg,#fff,#FF6B35,#FFC53D,#fff);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 7s linear infinite}
+.lead{color:var(--m);max-width:640px;font-size:18px}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.stat{border:1px solid var(--l);background:var(--p);border-radius:10px;padding:12px 18px}
+.stat b{display:block;font:600 26px "IBM Plex Mono",monospace;color:var(--a)}.stat span{color:var(--m);font-size:12px}
+h2{font-size:13px;letter-spacing:.14em;color:var(--m);font:12px "IBM Plex Mono",monospace;margin:56px 0 14px;text-transform:uppercase}
+.ledger{border:1px solid var(--l);border-radius:12px;overflow:hidden}
+.row{display:grid;grid-template-columns:1.6fr 1.2fr 130px;gap:12px;align-items:center;padding:13px 18px;border-top:1px solid var(--l);background:var(--p)}
+.row:first-child{border-top:0}.row:hover{background:#15171c}
+.row small{color:var(--m)}
+.st{font:12px "IBM Plex Mono",monospace;padding:3px 10px;border-radius:99px;border:1px solid;text-align:center}
+.Active{color:var(--a);border-color:#ff6b3566}.Developing{color:var(--w);border-color:#ffc53d66}.Planned{color:var(--c);border-color:#3dd68c66}.Deferred{color:var(--m);border-color:var(--l)}
+.labels{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.lab{border:1px solid var(--l);background:var(--p);border-radius:10px;padding:14px}
+.lab b{font:600 13px "IBM Plex Mono",monospace;color:var(--a)}.lab p{margin:6px 0 0;color:var(--m);font-size:13px;line-height:1.4}
+.not{border:1px dashed #f2788a66;border-radius:12px;padding:20px;background:#f2788a0d}
+.not b{color:var(--r);font:13px "IBM Plex Mono",monospace}.not p{margin:8px 0 0;color:var(--m)}
+.proj{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{border:1px solid var(--l);background:var(--p);border-radius:12px;padding:20px}.card h3{margin:0 0 6px}.card p{color:var(--m);margin:0}
+footer{margin:72px 0 40px;padding-top:20px;border-top:1px solid var(--l);color:var(--m);font-size:13px}
+@media(max-width:640px){.row{grid-template-columns:1fr auto}.row small{display:none}.hero{padding-top:44px}}
+
+@keyframes sheen{to{background-position:-250% 0}}
+@keyframes aurora{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-6%,8%) scale(1.15)}}
+@keyframes blink{50%{opacity:0}}
+.hero{position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-10%;top:-30%;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,#ff6b3533,#ffc53d10 45%,transparent 70%);filter:blur(30px);animation:aurora 18s ease-in-out infinite;pointer-events:none}
+.hero>*{position:relative}
+.tag:after{content:"_";animation:blink 1s steps(1) infinite}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0ms)}
+.rv.in{opacity:1;transform:none}
+.row{transition:background .2s,padding-left .2s}.row:hover{padding-left:24px}
+.card,.lab,.stat{transition:transform .25s cubic-bezier(.2,.7,.2,1),border-color .25s}.card:hover,.lab:hover,.stat:hover{transform:translateY(-3px);border-color:#ff6b3599}
+.Active{background:#ff6b3514}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+
+nav::before{content:"";position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100vw;background:var(--bg);z-index:-1}
+nav{position:sticky;top:0;background:var(--bg);-webkit-backdrop-filter:blur(18px) saturate(1.15);backdrop-filter:blur(18px) saturate(1.15);z-index:5;box-shadow:0 1px 0 #ffffff0d}
+nav .links{display:flex;gap:22px}nav a{color:var(--m);text-decoration:none;cursor:pointer;transition:color .2s;padding:2px 0;border-bottom:1px solid transparent}
+nav a:hover{color:var(--t)}nav a.on{color:var(--t);border-color:var(--a)}
+.view{display:none}.view.on{display:block;animation:fi .5s cubic-bezier(.2,.7,.2,1)}@keyframes fi{from{opacity:0;transform:translateY(10px)}}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.card a{color:var(--a);text-decoration:none;font:13px "IBM Plex Mono",monospace}
+.post{display:block;text-decoration:none;color:inherit;border:1px solid var(--l);background:var(--p);border-radius:12px;padding:20px;margin-bottom:12px;transition:transform .25s,border-color .25s}.post:hover{transform:translateY(-3px);border-color:#ff6b3599}
+.post time{font:12px "IBM Plex Mono",monospace;color:var(--m)}.post h3{margin:6px 0}.post p{margin:0;color:var(--m)}
+.cta{display:inline-block;margin-top:24px;padding:10px 18px;border-radius:99px;background:var(--t);color:#08090A;text-decoration:none;font-weight:600;font-size:14px}
+.cta.g{background:transparent;color:var(--t);border:1px solid var(--l);margin-left:8px}
+.kb .card b{font:600 28px "IBM Plex Mono",monospace;color:var(--a);display:block}
+@media(max-width:640px){nav .links{gap:10px;font-size:12.5px;flex-wrap:wrap}nav{flex-wrap:wrap;gap:8px}}
+
+.menu{display:none;background:none;border:1px solid var(--l);color:var(--t);border-radius:8px;padding:6px 12px;font:13px "IBM Plex Mono",monospace;cursor:pointer}
+@media(max-width:760px){.menu{display:block}nav .links{display:none;width:100%;flex-direction:column;gap:2px;padding:8px 0}nav.open .links{display:flex}nav .links a{padding:10px 4px}nav{flex-wrap:wrap}}
+.view{display:block!important;animation:fi .5s cubic-bezier(.2,.7,.2,1)}
+:root[data-theme=light]{--bg:#FAFAF7;--p:#FFFFFF;--l:#E3E0D8;--t:#15171A;--m:#5B6068;--a:#C2410C;--w:#9A6700;--r:#B4233E;--c:#17744A}
+[data-theme=light] nav{background:var(--bg)}[data-theme=light] .row:hover{background:#F3F1EA}
+[data-theme=light] .cta{color:var(--bg)}[data-theme=light] .cta.g{color:var(--t)}[data-theme=light] h1 em{background-image:linear-gradient(90deg,#15171A,#C2410C,#9A6700,#15171A)}
+[data-theme=light] .hero:before{opacity:.35}
+.tools{display:flex;gap:8px;align-items:center}
+.theme{background:none;border:1px solid var(--l);color:var(--t);border-radius:8px;padding:6px 12px;font:13px "IBM Plex Mono",monospace;cursor:pointer}
+@media(min-width:761px){.tools{order:3}nav{align-items:center}}
+.tl{position:relative;margin:0;padding:0 0 0 22px;list-style:none;border-left:1px solid var(--l)}
+.tl li{position:relative;padding:0 0 22px}.tl li:before{content:"";position:absolute;left:-28px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--a)}
+.tl time{font:12px "IBM Plex Mono",monospace;color:var(--a)}.tl b{display:block;margin:2px 0}.tl span{color:var(--m);font-size:14px}.tl a{color:var(--t)}
+.tlnote{color:var(--m);font-size:13px;margin-top:4px}
+.pc{display:grid;grid-template-columns:150px 1fr;gap:18px;text-decoration:none;color:inherit;border:1px solid var(--l);background:var(--p);border-radius:12px;padding:14px;margin-bottom:12px;transition:transform .25s,border-color .25s}
+.pc:hover{transform:translateY(-3px);border-color:#ff6b3599}
+.cov{border-radius:8px;min-height:110px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(120px 90px at 80% 10%,#ff6b3555,transparent),linear-gradient(160deg,#1a1c20,#0d0e10);color:#F2F3F5}
+.cov i{font:600 11px "IBM Plex Mono",monospace;letter-spacing:.12em;color:#FF8A5C;font-style:normal}.cov em{font:italic 400 34px Georgia,serif;font-style:italic}
+.pm{font:12px "IBM Plex Mono",monospace;color:var(--m)}.pc h3{margin:6px 0}.pc p{margin:0;color:var(--m)}
+@media(max-width:640px){.pc{grid-template-columns:1fr}.cov{min-height:70px;flex-direction:row;align-items:center}}
+html{scroll-padding-top:84px}
+.backlink{display:inline-block;margin-top:26px;font:13px "IBM Plex Mono",monospace;color:var(--m);text-decoration:none}
+.backlink:hover{color:var(--t)}
+.phead{padding:56px 0 8px}
+.phead .pm{margin-top:14px}
+.pb{font-size:16.5px;line-height:1.78;color:#D3D6DB;max-width:760px}
+.pb h2{font:600 24px Inter,"Helvetica Neue",system-ui,sans-serif;letter-spacing:-.01em;color:var(--t);text-transform:none;margin:46px 0 12px}
+.pb h3{font:600 18px Inter,"Helvetica Neue",system-ui,sans-serif;color:var(--t);text-transform:none;letter-spacing:0;margin:32px 0 8px}
+.pb p{margin:16px 0}
+.pb a{color:var(--a);text-decoration:none;border-bottom:1px solid #ff6b3544}
+.pb a:hover{border-color:var(--a)}
+.pb code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13.5px;background:var(--p);border:1px solid var(--l);border-radius:5px;padding:1px 6px}
+.pb pre{background:var(--p);border:1px solid var(--l);border-radius:10px;padding:16px 18px;overflow-x:auto;margin:20px 0}
+.pb pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.6}
+.pb ul,.pb ol{padding-inline-start:26px;margin:16px 0}
+.pb li{margin:7px 0}
+.pb blockquote{border-inline-start:2px solid var(--a);margin:20px 0;padding:6px 16px;color:var(--m);background:var(--p);border-radius:0 8px 8px 0}
+.pb img{max-width:100%;border-radius:10px;border:1px solid var(--l)}
+.pb table{border-collapse:collapse;font-size:14px;margin-top:18px;background:var(--p);border:1px solid var(--l);border-radius:10px}
+.pb th,.pb td{border-bottom:1px solid var(--l);padding:11px 14px;text-align:start;vertical-align:top}
+.pb th{font:600 11px "IBM Plex Mono",monospace;letter-spacing:.1em;color:var(--m);text-transform:uppercase}
+/* post tables wider than the viewport scroll inside their own box */
+.pb table{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden}
+.pb .ar{direction:rtl;text-align:right;font-size:17px;border-top:1px solid var(--l);margin-top:44px;padding-top:26px}
+.pb .ar h2{font-size:20px}
+.src{margin-top:44px;padding-top:18px;border-top:1px solid var(--l);color:var(--m);font-size:13px}
+.src a{color:var(--m);text-decoration:underline}
+@media(max-width:640px){.phead{padding-top:36px}}
+</style><body><div class="wrap"><nav><b>ZeroTrack<i>_</i></b><div class="tools"><button class="theme" aria-label="Toggle light or dark theme">Light/Dark</button><button class="menu" aria-label="Menu">Menu</button></div><div class="links"><a href="/">Home</a><a href="/work/">Work</a><a href="/writing/" class=on>Writing</a><a href="/receipts/">Receipts</a><a href="/casebook/">Casebook</a><a href="/bench/">Bench</a><a href="/process/">Process</a><a href="/knowledge/">Knowledge</a></div></nav><header class="phead"><div class="tag">SECURITY RESEARCH</div><h1 style="font-size:clamp(30px,5vw,52px)">Two implementations, one auth pipeline: a check-by-check comparison</h1><div class="pm">December 1, 2026 &middot; about 7 min read &middot; SECURITY_RESEARCH, EVIDENCE_REVIEW</div></header>
+<article class="pb">
 <p>Rewriting a service in another language is the easy part. Knowing the rewrite behaves the same is the hard part. The usual answer is to shadow real traffic: send the same requests to the old and the new code, compare the answers, and chase every mismatch until the differences are explained. That works, and it needs production traffic that I do not have.</p><p>I spent part of one night looking at LiteLLM, an open-source LLM proxy, whose JWT authentication was just ported from Python to Rust. I was hoping for an access-control bug and did not find one. With nothing to shadow, the only instrument left was reading both implementations side by side and comparing them check by check. What came out is a table, with a verdict on each row.</p><h2 id="why-ports-are-where-bugs-live">Why ports are where bugs live</h2><p>LiteLLM's JWT auth used to be Python. In late November 2026 it was ported to a Rust crate called <code>gateway-auth-core</code>, and the Python module now only builds a request and calls into it. Python code accumulates checks over years: a missing claim here, an odd string format there, a fix for a bug report from two summers ago. Whoever writes the second version has to find every one of those. A check that exists in the old code and not the new code does not fail any test, because nobody wrote a test for a check they did not know about.</p><p>So the question I asked was narrow. For each thing the Python version refuses, does the Rust version refuse it too?</p><h2 id="the-method">The method</h2><p>The repository no longer contains the Python original, so I took the last released one. I downloaded the <code>litellm</code> 1.111.1 wheel from PyPI and read <code>proxy/auth/handle_jwt.py</code> (3,149 lines). I read the Rust side from a clone of the main branch at commit <code>dce974f</code> (30 November 2026).</p><p>Then I did three things for each area:</p><ol><li>List every place the Python code can refuse a request.</li><li>Find the matching refusal in Rust, by message text and by logic.</li><li>Read both bodies, not just the names, and write down any difference.</li></ol><p>Nothing was run against anyone's server. This is source reading only.</p><h2 id="the-table">The table</h2><table><thead><tr class="header"><th>Check</th><th>Python 1.111.1</th><th>Rust</th><th>Verdict</th></tr></thead><tbody><tr class="odd"><td>ID-JAG token refused as a bearer token</td><td><code>auth_jwt</code></td><td><code>verify.rs</code></td><td>Equivalent</td></tr><tr class="even"><td><code>exp</code>, <code>nbf</code>, <code>iat</code>, integer checks, leeway</td><td>PyJWT defaults</td><td>Rewritten to follow PyJWT's order and quirks, with tests</td><td>Equivalent</td></tr><tr class="odd"><td><code>aud</code> and <code>iss</code> from environment, off when unset</td><td><code>_build_decode_kwargs</code></td><td><code>verify.rs</code>, test <code>unscoped_ignores_aud</code></td><td>Equivalent</td></tr><tr class="even"><td>Per-issuer audience required unless explicitly disabled</td><td><code>_get_decode_options</code></td><td><code>verify.rs</code>, test <code>an_issuer_without_audience_needs_the_opt_out</code></td><td>Equivalent</td></tr><tr class="odd"><td>Internal <code>_litellm_*</code> claims stripped from the token</td><td>Both decode paths</td><td><code>without_internal_claims</code> on both paths</td><td>Equivalent</td></tr><tr class="even"><td><code>crit</code> and <code>b64</code> header handling</td><td>PyJWT</td><td><code>reject_unprocessed_extensions</code></td><td>Equivalent or stricter</td></tr><tr class="odd"><td>Signing algorithm whitelist</td><td>RS/PS/ES 256-512 and EdDSA, no HS</td><td>Chosen from the key type and curve</td><td>Not equivalent, fails closed</td></tr><tr class="even"><td>Set of refusals (role/route, role/model, scope/model, no team, header team, email domain, agent routes, and so on)</td><td><code>JWTAuthManager</code> raises</td><td>One error variant per raise, same message text</td><td>Every Python refusal has a Rust counterpart</td></tr><tr class="odd"><td><code>email_verified</code> as a bool or the text "true"/"false"</td><td><code>read_email_verified</code></td><td>Same match in the gateway host</td><td>Equivalent</td></tr><tr class="even"><td>Email fallback links only a not-explicitly-unverified email, and only to an unlinked row when an SSO id exists</td><td><code>_get_fuzzy_user_object</code></td><td><code>email_match</code> in the user repository</td><td>Equivalent</td></tr></tbody></table><p>The email fallback row is worth a note. A fix for exactly that behaviour was published as an advisory on 24 November. The Rust side carries the same rule, so the fix did not get lost in the move.</p><h2 id="the-one-real-divergence">The one real divergence</h2><p>Python accepts tokens signed with <code>ES512</code>. It lists it in its supported algorithms, and a P-521 key works. The Rust code picks the algorithm from the key itself: an RSA key allows the RS and PS families, a P-256 key allows <code>ES256</code> only, a P-384 key allows <code>ES384</code> only, an Ed25519 key allows <code>EdDSA</code>. A P-521 key, or a secp256k1 key, is refused with the message that the gateway cannot verify it.</p><p>That is a difference, and I am marking it "not equivalent". It is also the safe kind of difference. The Rust side rejects something the Python side allowed. An identity provider that signs with ES512 would see logins fail after the switch. That is an availability problem for those operators, not a way into anyone's account. The same logic covers the stricter curve binding: only the identity provider holds the private key, so accepting a few more algorithm and curve pairings, as Python does, does not let an attacker mint a token.</p><h2 id="one-behaviour-that-is-the-same-in-both">One behaviour that is the same in both</h2><p>If the <code>email_verified</code> claim is something other than a boolean or the text "true" or "false", both versions read it as unknown, and unknown is treated as acceptable for the email fallback. That only matters if an identity provider sends values like <code>0</code> or <code>"no"</code>. It is identical in both languages, so it is not a porting gap, and I would not report it. It is the maintainers' documented behaviour.</p><h2 id="the-limits">The limits</h2><p>I want these to be as visible as the table.</p><ul><li><strong>The baseline is a release.</strong> PyPI 1.111.1 is not the exact commit before the port. Anything changed between that release and the port is not in my baseline.</li><li><strong>Several areas are not compared yet.</strong> I did not compare team resolution and the <code>x-litellm-team-id</code> header logic, the route and model checks for role-based access, the mapping from a JWT to a virtual key, the managed-agent paths, or the operator's custom validation hook. Team resolution is the largest of these: its Rust file alone is about 1,300 lines. A missing check is more likely to hide there than in token verification, which the Rust authors tested heavily.</li><li><strong>Nothing was executed.</strong> I could not run the proxy. It needs a database and an enterprise package that pip could not fetch in my sandbox. The Rust crate has its own tests, and the next step is to run them and then feed identical tokens to both implementations.</li></ul><h2 id="what-the-table-cannot-catch">What the table cannot catch</h2><p>A table built from reading code finds differences in logic. It cannot find anything that only shows up under real data and real concurrency: a token shape no test thought of, a race between two requests, a cache that behaves differently under load. Shadowing real traffic finds those, and I cannot do it.</p><h2 id="why-a-table-of-equivalent-is-better-than-a-guess">Why a table of "equivalent" is better than a guess</h2><p>Shadowing tells you that behaviour differs. A check table tells you where it will differ and why, before anyone sends a request. It is the cheaper instrument, and the one available to a single person with no production traffic. It also has a second use: the rows it cannot settle tell you what the real traffic should be asked about.</p><p>When you hunt for a bug and come back empty, there is a pull to dress up a weak candidate. I looked at one that night, a budget-increase endpoint that any plain API key can reach. The tests showed the maintainers had made exactly that choice on purpose. If I had reported it, I would have spent a maintainer's time and some of my own credibility.</p><p>A comparison table does not have that problem. Each row says what I read, what I found, and how sure I am. A row that says "equivalent" is a small claim that someone else can check in minutes. A row that says "not equivalent" points at an exact place. The rows I did not fill in are listed as not done, not left out. If a real gap turns up in them, it will arrive with its evidence attached: the Python check, the missing Rust counterpart, and the case that separates them.</p>
 
-  </article>
-  <div class="post-source">Source markdown: <a href="https://github.com/Tawffik/blog/blob/main/posts-md/2026-12-01-parity-auth-pipeline.md" target="_blank" rel="noopener">posts-md/2026-12-01-parity-auth-pipeline.md ↗</a></div>
-</main>
-<footer><div class="in">Zero Track Sec · understand before you break ·
-<a href="https://github.com/Tawffik" target="_blank" rel="noopener">GitHub: Tawffik ↗</a></div></footer>
-<script src="../static/nav.js?v=1"></script>
-</body>
-</html>
+</article>
+<div class="src">Source markdown: <a href="https://github.com/Tawffik/blog/blob/main/posts-md/2026-12-01-parity-auth-pipeline.md" target="_blank" rel="noopener">posts-md/2026-12-01-parity-auth-pipeline.md &nearr;</a></div>
+<a class="backlink" href="/blog/">&larr; All writing</a>
+<footer class="mono">tawffik.github.io &middot; tawfiksoleman77@gmail.com &middot; source: github.com/Tawffik</footer></div><script>document.querySelector('.theme').onclick=()=>{const r=document.documentElement,n=r.getAttribute('data-theme')==='light'?'dark':'light';r.setAttribute('data-theme',n);try{localStorage.setItem('zt-theme',n)}catch(e){}};document.querySelector('.menu').onclick=()=>document.querySelector('nav').classList.toggle('open');</script></body></html>

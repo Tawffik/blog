@@ -24,68 +24,35 @@ FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
            "%3Ctext x='6' y='22' font-family='monospace' font-size='14' font-weight='bold' fill='%23a3d426'%3EZT%3C/text%3E"
            "%3Crect x='21' y='18' width='6' height='3' fill='%23a3d426'/%3E%3C/svg%3E")
 
-def head(title, desc, base):
-    return f'''<!DOCTYPE html>
-<html lang="en" dir="ltr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="{desc}">
-<title>{title}</title>
-<link rel="icon" href="{FAVICON}">
-<link rel="stylesheet" href="{base}static/fonts.css?v=1">
-<link rel="stylesheet" href="{base}static/style.css?v=1">
-<link rel="alternate" type="application/rss+xml" title="{SITE}" href="{BASE}/feed.xml">
-</head>
-<body>
-<header><nav class="nav" id="nav" data-base="{base}"></nav></header>'''
+NAV = ('<nav><b>ZeroTrack<i>_</i></b><div class="tools"><button class="theme" aria-label="Toggle light or dark theme">Light/Dark</button>'
+       '<button class="menu" aria-label="Menu">Menu</button></div><div class="links"><a href="/">Home</a><a href="/work/">Work</a>'
+       '<a href="/writing/" class=on>Writing</a><a href="/receipts/">Receipts</a><a href="/casebook/">Casebook</a><a href="/bench/">Bench</a>'
+       '<a href="/process/">Process</a><a href="/knowledge/">Knowledge</a></div></nav>')
+SITE_FOOT = ('<footer class="mono">tawffik.github.io &middot; tawfiksoleman77@gmail.com &middot; source: github.com/Tawffik</footer></div>'
+             '<script>document.querySelector(\'.theme\').onclick=()=>{const r=document.documentElement,n=r.getAttribute(\'data-theme\')===\'light\'?\'dark\':\'light\';'
+             'r.setAttribute(\'data-theme\',n);try{localStorage.setItem(\'zt-theme\',n)}catch(e){}};'
+             'document.querySelector(\'.menu\').onclick=()=>document.querySelector(\'nav\').classList.toggle(\'open\');</script></body></html>')
 
-def foot(base):
-    return f'''<footer><div class="in">{FOOT_LINE}
-<a href="https://github.com/Tawffik" target="_blank" rel="noopener">GitHub: Tawffik ↗</a></div></footer>
-<script src="''' + base + '''static/nav.js?v=1"></script>
-</body>
-</html>
-'''
+def shell(title, desc, inner):
+    css = open(os.path.join(ROOT, 'static', 'site.css')).read()
+    return ('<!doctype html><html lang="en"><meta charset="utf-8"><script>try{var t=localStorage.getItem("zt-theme");'
+            'if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>'
+            '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="' + desc + '">'
+            '<link rel="alternate" type="application/rss+xml" title="' + SITE + '" href="' + BASE + '/feed.xml">'
+            '<title>' + title + '</title><style>' + css + '</style><body><div class="wrap">' + NAV + inner + SITE_FOOT)
 
-POST_TMPL = head('{title} — ' + SITE, '{desc}', '../') + '''
-<main class="post-page">
-  <p style="margin-bottom:18px"><a href="../index.html">&larr; All posts</a></p>
-  <div class="hero">
-  <p class="eyebrow">{eyebrow}</p>
-  <h1>{title}</h1>
-  <p class="sub">{meta}</p>
-  </div>
-  <article class="post">
-{body}
-  </article>
-  <div class="post-source">Source markdown: <a href="{source_url}" target="_blank" rel="noopener">posts-md/{filename} ↗</a></div>
-</main>
-''' + foot('../')
+MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December']
+def pretty(iso):
+    y, m, d = iso.split('-'); return f"{MONTHS[int(m)-1]} {int(d)}, {y}"
 
-INDEX_TMPL = head(INDEX_TITLE, INDEX_DESC, '') + f'''
-<main>
-  <div class="hero">
-  <p class="eyebrow">Zero Track Lab</p>
-  <h1>Research &amp; Writeups</h1>
-  <p class="sub">{SITE_SUB}</p>
-  </div>''' + '''
-  <div class="post-list">
-{cards}
-  </div>
-</main>
-''' + foot('')
-
-CARD = '''    <a class="post-card" href="posts/{slug}.html">
-      <span class="post-date">{date}{star}</span>
-      <span class="post-title">{title}</span>
-      <span class="post-excerpt">{excerpt}&hellip;</span>
-      <span class="post-read">Read post &rarr;</span>
-    </a>'''
+# Same read times as the Writing section on the main site.
+RT = {'gating-ai-security-agents-report-integrity': 'about 13 min read', 'parity-auth-pipeline': 'about 7 min read',
+      'a-hunting-harness-is-a-gate': 'about 5 min read', 'zero-budget-contract-ci-negative-tests': 'about 9 min read',
+      'aixcc-143-hours-autonomous-hacking-report-integrity': 'about 9 min read'}
 
 # Unlisted posts stay in posts-md/ but are not built, listed, or in the feed.
 UNLISTED = {'three-ways-to-earn', 'a-portfolio-is-a-set-of-claims', 'from-zero-to-a-first-cve'}
-# Featured posts are listed first, in this order.
+# Featured posts are marked and listed first.
 FEATURED = ['gating-ai-security-agents-report-integrity', 'parity-auth-pipeline']
 
 posts = []
@@ -114,21 +81,32 @@ for fn in sorted(os.listdir(SRC)):
     excerpt = (cut[:dot+1] if dot > 120 else cut[:cut.rfind(' ')])
     desc = excerpt[:155]
     source_url = f'https://github.com/Tawffik/blog/blob/main/posts-md/{fn}'
-    page = POST_TMPL.format(title=htmlmod.escape(title, quote=True),
-                            desc=htmlmod.escape(desc, quote=True),
-                            eyebrow='Research · ' + date,
-                            meta=htmlmod.escape(meta), body=body,
-                            source_url=source_url, filename=fn)
+    labels = re.search(r'Labels:\s*(.*?)(?:\s*·\s*Arabic|$)', meta)
+    labels = labels.group(1).strip() if labels else ''
+    label_list = [x.strip() for x in re.sub(r'\(.*?\)', '', labels).split(',') if x.strip()]
+    cat = label_list[0].replace('_', ' ') if label_list else 'SECURITY RESEARCH'
+    rt = RT.get(slug, '')
+    page = shell(htmlmod.escape(title) + ' | Tawfik Soliman', htmlmod.escape(desc, quote=True),
+        '<header class="phead"><div class="tag">' + cat + '</div><h1 style="font-size:clamp(30px,5vw,52px)">' + htmlmod.escape(title) + '</h1>'
+        '<div class="pm">' + pretty(date) + ' &middot; ' + rt + ' &middot; ' + ', '.join(label_list) + '</div></header>\n<article class="pb">\n' + body + '\n</article>\n'
+        '<div class="src">Source markdown: <a href="' + source_url + '" target="_blank" rel="noopener">posts-md/' + fn + ' &nearr;</a></div>\n'
+        '<a class="backlink" href="/blog/">&larr; All writing</a>\n')
     os.makedirs(OUT, exist_ok=True)
     open(os.path.join(OUT, slug + '.html'), 'w').write(page)
-    posts.append(dict(slug=slug, title=title, date=date, excerpt=excerpt))
+    posts.append(dict(slug=slug, title=title, date=date, excerpt=excerpt, cat=cat, rt=rt))
     print('built', slug)
 
-ordered = [p for f in FEATURED for p in posts if p['slug'] == f] + [p for p in reversed(posts) if p['slug'] not in FEATURED]
-cards = '\n'.join(CARD.format(star=(' · Featured' if p['slug'] in FEATURED else ''), slug=p['slug'], date=p['date'],
-                              title=htmlmod.escape(p['title']),
-                              excerpt=htmlmod.escape(p['excerpt'])) for p in ordered)
-open(os.path.join(ROOT, 'index.html'), 'w').write(INDEX_TMPL.format(cards=cards))
+ORDER = ['gating-ai-security-agents-report-integrity', 'parity-auth-pipeline', 'a-hunting-harness-is-a-gate',
+         'zero-budget-contract-ci-negative-tests', 'aixcc-143-hours-autonomous-hacking-report-integrity']
+ordered = [p for f in ORDER for p in posts if p['slug'] == f] + [p for p in reversed(posts) if p['slug'] not in ORDER]
+cards = '\n'.join(
+    '<a class="pc" href="/blog/posts/' + p['slug'] + '.html"><div class="cov"><i>' + p['cat'] + '</i><em>' + format(n, '02d') + '</em></div><div><div class="pm">'
+    + p['date'] + ' / ' + p['rt'] + (' / Featured' if p['slug'] in FEATURED else '') + '</div><h3>' + htmlmod.escape(p['title']) + '</h3><p>'
+    + htmlmod.escape(p['excerpt']) + '&hellip;</p></div></a>' for n, p in enumerate(ordered, 1))
+open(os.path.join(ROOT, 'index.html'), 'w').write(shell(INDEX_TITLE, INDEX_DESC,
+    '<section class="view" id="writing"><header class="hero"><div class="tag">WRITING</div><h1>Research that<br><em>shows its work.</em></h1>'
+    '<p class="lead">Original security research and engineering notes. The markdown source of each post is linked at its end.</p></header>\n'
+    + cards + '\n</section>'))
 
 # RSS
 items = []
