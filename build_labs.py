@@ -131,7 +131,7 @@ $('sort').onclick=e=>{if(e.target.dataset.s){so=e.target.dataset.s;draw()}};wind
 
 HEUR_BODY = '''
 <h1 style="font-size:clamp(30px,5vw,48px)">Does the text heuristic find unauthenticated bugs?</h1>
-<p class=lead>To pick targets, a triage script reads an advisory's title and flags it "unauthenticated" when it contains phrases like "unauthenticated" or "authentication bypass". The advisory's own CVSS vector says whether login is required (PR:N means none). Here is the guess next to the answer, on every advisory we had.</p>
+<p class=lead>To pick targets, a triage script reads an advisory's summary and the start of its description and flags it "unauthenticated" when it contains phrases like "unauthenticated" or "authentication bypass". The advisory's own CVSS vector says whether login is required (PR:N means none). Here is the guess next to the answer, on every advisory we had.</p>
 <div class=ctl><div class=seg id=pf><button data-p=all class=on>Both projects</button><button data-p=litellm>litellm</button><button data-p=open-webui>open-webui</button></div></div>
 <div class=cols>
  <div class=panel><h3>Where the vector exists</h3><div class=sub id=vn></div>
@@ -144,8 +144,10 @@ HEUR_BODY = '''
 <h2>Every advisory</h2>
 <div class=ctl><div class=seg id=rf><button data-r=all class=on>All</button><button data-r=flag>Flagged</button><button data-r=un>PR:N</button><button data-r=nov>No vector</button></div> <span class=sub id=rc></span></div>
 <div id=rows class=rows></div>
+<h2>The exact rule</h2>
+<div class=panel><p>The numbers on this page come from this case-insensitive regex, run over the advisory summary plus the first 1500 characters of its description, with no exclusion for authenticated wording:</p><pre class=mono style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin:8px 0">(unauthenticated|without (?:a valid |any )?(?:key|auth\\w*|credential\\w*)|authentication bypass|auth bypass|anonymous|no authentication|pre-auth\\w*)</pre><p class=sub>The regex decides the result. A broader one gave a worse score on an earlier run. The production triage queue uses a different phrase list (no pre-auth, stricter word endings), reads the full description and drops matches that also contain authenticated wording, so it can give other numbers.</p></div>
 <h2>Limits</h2>
-<div class=panel><p>Small samples: 37 advisories carry a vector and only 4 of them are PR:N. Intervals are wide, so "3 of 3" does not mean the heuristic is reliable. The 14 advisories with no vector cannot be scored: 5 are flagged, and a title alone does not tell us whether they need a login. A vector is the publisher's own rating and can be wrong. This is about triage, not about whether any bug exists or is reachable. Public advisory data only.</p><p class=sub id=meta></p></div>
+<div class=panel><p>Small samples: 37 advisories carry a vector and only 4 of them are PR:N. Intervals are wide, so "3 of 3" does not mean the heuristic is reliable. The 15 advisories with no vector cannot be scored: 5 are flagged, and the text alone does not tell us whether they need a login. A vector is the publisher's own rating and can be wrong. This is about triage, not about whether any bug exists or is reachable. Public advisory data only.</p><p class=sub id=meta></p></div>
 '''
 HEUR_JS = r'''
 const D=JSON.parse(document.getElementById('data').textContent),R=D.rows,$=i=>document.getElementById(i);
