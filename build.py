@@ -26,8 +26,7 @@ FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
 
 NAV = ('<nav><b>ZeroTrack<i>_</i></b><div class="tools"><button class="theme" aria-label="Toggle light or dark theme">Light/Dark</button>'
        '<button class="menu" aria-label="Menu">Menu</button></div><div class="links"><a href="/">Home</a><a href="/work/">Work</a>'
-       '<a href="/writing/" class=on>Writing</a><a href="/receipts/">Receipts</a><a href="/casebook/">Casebook</a><a href="/bench/">Bench</a>'
-       '<a href="/process/">Process</a><a href="/knowledge/">Knowledge</a></div></nav>')
+       '<a href="/writing/">Writing</a><a href="/labs/" class=on>Labs</a><a href="/knowledge/">Knowledge</a></div></nav>')
 SITE_FOOT = ('<footer class="mono">tawffik.github.io &middot; tawfiksoleman77@gmail.com &middot; source: github.com/Tawffik</footer></div>'
              '<script>document.querySelector(\'.theme\').onclick=()=>{const r=document.documentElement,n=r.getAttribute(\'data-theme\')===\'light\'?\'dark\':\'light\';'
              'r.setAttribute(\'data-theme\',n);try{localStorage.setItem(\'zt-theme\',n)}catch(e){}};'
@@ -40,6 +39,14 @@ def shell(title, desc, inner):
             '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="' + desc + '">'
             '<link rel="alternate" type="application/rss+xml" title="' + SITE + '" href="' + BASE + '/feed.xml">'
             '<title>' + title + '</title><style>' + css + '</style><body><div class="wrap">' + NAV + inner + SITE_FOOT)
+
+SITE_BASE = 'https://tawffik.github.io'
+def redirect_page(url, label):
+    # Static hosting has no server redirects: canonical + meta refresh + JS, with a visible link as fallback.
+    return ('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            '<title>Moved | Tawfik Soliman</title><link rel="canonical" href="' + url + '">'
+            '<meta http-equiv="refresh" content="0;url=' + url + '"><script>location.replace(' + repr(url) + ')</script>'
+            '<body style="font:16px system-ui;background:#08090A;color:#F2F3F5;padding:40px"><p>' + label + ' has moved to <a style="color:#FF6B35" href="' + url + '">' + url + '</a>.</p></body></html>')
 
 MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December']
 def pretty(iso):
@@ -91,7 +98,8 @@ for fn in sorted(os.listdir(SRC)):
         '<div class="src">Source markdown: <a href="' + source_url + '" target="_blank" rel="noopener">posts-md/' + fn + ' &nearr;</a></div>\n'
         '<a class="backlink" href="/blog/">&larr; All writing</a>\n')
     os.makedirs(OUT, exist_ok=True)
-    open(os.path.join(OUT, slug + '.html'), 'w').write(page)
+    # One URL per post: the canonical page lives on the main site under /writing/. This path redirects there.
+    open(os.path.join(OUT, slug + '.html'), 'w').write(redirect_page(SITE_BASE + '/writing/' + slug + '/', 'This post'))
     posts.append(dict(slug=slug, title=title, date=date, excerpt=excerpt, cat=cat, rt=rt))
     print('built', slug)
 
@@ -102,10 +110,12 @@ cards = '\n'.join(
     '<a class="pc" href="/blog/posts/' + p['slug'] + '.html"><div class="cov"><i>' + p['cat'] + '</i><em>' + format(n, '02d') + '</em></div><div><div class="pm">'
     + p['date'] + ' / ' + p['rt'] + (' / Featured' if p['slug'] in FEATURED else '') + '</div><h3>' + htmlmod.escape(p['title']) + '</h3><p>'
     + htmlmod.escape(p['excerpt']) + '&hellip;</p></div></a>' for n, p in enumerate(ordered, 1))
-open(os.path.join(ROOT, 'index.html'), 'w').write(shell(INDEX_TITLE, INDEX_DESC,
+_old_index = (shell(INDEX_TITLE, INDEX_DESC,
     '<section class="view" id="writing"><header class="hero"><div class="tag">WRITING</div><h1>Research that<br><em>shows its work.</em></h1>'
     '<p class="lead">Original security research and engineering notes. The markdown source of each post is linked at its end.</p></header>\n'
     + cards + '\n</section>'))
+
+open(os.path.join(ROOT, 'index.html'), 'w').write(redirect_page(SITE_BASE + '/writing/', 'The blog'))
 
 # RSS
 items = []
@@ -113,8 +123,8 @@ for p in reversed(posts):
     d = datetime.strptime(p['date'], '%Y-%m-%d').replace(tzinfo=timezone.utc)
     items.append(f'''    <item>
       <title>{htmlmod.escape(p["title"])}</title>
-      <link>{BASE}/posts/{p["slug"]}.html</link>
-      <guid>{BASE}/posts/{p["slug"]}.html</guid>
+      <link>{SITE_BASE}/writing/{p["slug"]}/</link>
+      <guid>{SITE_BASE}/writing/{p["slug"]}/</guid>
       <pubDate>{d.strftime("%a, %d %b %Y %H:%M:%S +0000")}</pubDate>
       <description>{htmlmod.escape(p["excerpt"])}</description>
     </item>''')
@@ -122,17 +132,11 @@ open(os.path.join(ROOT, 'feed.xml'), 'w').write(f'''<?xml version="1.0" encoding
 <rss version="2.0">
   <channel>
     <title>{SITE}</title>
-    <link>{BASE}/</link>
+    <link>{SITE_BASE}/writing/</link>
     <description>{SITE_DESC}</description>
 {chr(10).join(items)}
   </channel>
 </rss>
 ''')
 
-# Sitemap
-urls = [f'  <url><loc>{BASE}/</loc></url>'] + [
-    f'  <url><loc>{BASE}/posts/{p["slug"]}.html</loc><lastmod>{p["date"]}</lastmod></url>' for p in posts]
-open(os.path.join(ROOT, 'sitemap.xml'), 'w').write(
-    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + '\n'.join(urls) + '\n</urlset>\n')
-print('built index.html, feed.xml, sitemap.xml with', len(posts), 'post(s)')
+print('built redirect stubs, feed.xml with', len(posts), 'post(s); sitemap.xml is retired (the main site owns it)')
