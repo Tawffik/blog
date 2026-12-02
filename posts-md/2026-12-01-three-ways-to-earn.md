@@ -12,7 +12,6 @@ Small shops in Egypt and the Gulf need someone to test whether one customer can 
 
 What it needs is not a scanner. It needs two case studies a buyer can read in five minutes: here is the system, here is what I tested with permission, here is what I found, here is what I did not test. The proposal kit exists. The case studies do not, because a case study requires a system and a permission, and both take longer to arrange than the writing does.
 
-Pola Furniture is the closest thing I have to that first case: a live system with real customers, built and hardened end to end, with server-enforced permissions and an audit log. It is a build, not a test, so turning it into a security case study means doing an actual review of it with the owner's permission and publishing the parts that are safe to publish.
 
 ## Bounties need one confirmed finding
 

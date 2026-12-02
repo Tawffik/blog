@@ -77,15 +77,21 @@ INDEX_TMPL = head(INDEX_TITLE, INDEX_DESC, '') + f'''
 ''' + foot('')
 
 CARD = '''    <a class="post-card" href="posts/{slug}.html">
-      <span class="post-date">{date}</span>
+      <span class="post-date">{date}{star}</span>
       <span class="post-title">{title}</span>
       <span class="post-excerpt">{excerpt}&hellip;</span>
       <span class="post-read">Read post &rarr;</span>
     </a>'''
 
+# Unlisted posts stay in posts-md/ but are not built, listed, or in the feed.
+UNLISTED = {'three-ways-to-earn', 'a-portfolio-is-a-set-of-claims', 'from-zero-to-a-first-cve'}
+# Featured posts are listed first, in this order.
+FEATURED = ['gating-ai-security-agents-report-integrity', 'parity-auth-pipeline']
+
 posts = []
 for fn in sorted(os.listdir(SRC)):
     if not fn.endswith('.md'): continue
+    if re.sub(r'^\d{4}-\d{2}-\d{2}-', '', fn[:-3]) in UNLISTED: continue
     raw = open(os.path.join(SRC, fn)).read()
     title = raw.split('\n')[0].lstrip('# ').strip()
     m = re.search(r'^##\s+ملخص عربي\s*$', raw, re.M)
@@ -118,9 +124,10 @@ for fn in sorted(os.listdir(SRC)):
     posts.append(dict(slug=slug, title=title, date=date, excerpt=excerpt))
     print('built', slug)
 
-cards = '\n'.join(CARD.format(slug=p['slug'], date=p['date'],
+ordered = [p for f in FEATURED for p in posts if p['slug'] == f] + [p for p in reversed(posts) if p['slug'] not in FEATURED]
+cards = '\n'.join(CARD.format(star=(' · Featured' if p['slug'] in FEATURED else ''), slug=p['slug'], date=p['date'],
                               title=htmlmod.escape(p['title']),
-                              excerpt=htmlmod.escape(p['excerpt'])) for p in reversed(posts))
+                              excerpt=htmlmod.escape(p['excerpt'])) for p in ordered)
 open(os.path.join(ROOT, 'index.html'), 'w').write(INDEX_TMPL.format(cards=cards))
 
 # RSS
