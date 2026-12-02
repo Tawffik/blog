@@ -76,9 +76,8 @@ for fn in sorted(os.listdir(SRC)):
     slug = re.sub(r'^\d{4}-\d{2}-\d{2}-', '', fn[:-3])
     date = fn[:10]
     raw_ex = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', body)).strip()
-    cut = raw_ex[:240]
-    dot = cut.rfind('. ')
-    excerpt = (cut[:dot+1] if dot > 120 else cut[:cut.rfind(' ')])
+    cut = raw_ex[:150]
+    excerpt = cut[:cut.rfind(' ')]
     desc = excerpt[:155]
     source_url = f'https://github.com/Tawffik/blog/blob/main/posts-md/{fn}'
     labels = re.search(r'Labels:\s*(.*?)(?:\s*·\s*Arabic|$)', meta)
