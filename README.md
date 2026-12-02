@@ -19,3 +19,6 @@ Security research notes and engineering writeups from Zero Track Lab.
 ## Custom domain (later)
 When the domain is purchased: add a `CNAME` file with the bare domain, set it in
 repo Settings → Pages → Custom domain, and update `BASE` in `build.py` before rebuilding.
+
+## Pre-publish check
+`node checks/check_pages.js URL...` (node 22, google-chrome). Opens each page at 390, 768 and 1440, clicks every button, and fails on horizontal overflow, tap targets under 38px on phones, console errors, dead internal links, em dashes, and missing noindex on labs. Run it on the live URL after every push (wait about 90 seconds for Pages) and before reporting done.
