@@ -10,7 +10,7 @@ for(const url of urls)for(const w of [390,768,1440]){
 const t=await (await fetch('http://127.0.0.1:9340/json/new?about:blank',{method:'PUT'})).json();const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);
 let id=0;const pend={};const errs=[];ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id&&pend[m.id])pend[m.id](m.result);if(m.method=='Runtime.exceptionThrown')errs.push(m.params.exceptionDetails.text);if(m.method=='Runtime.consoleAPICalled'&&m.params.type=='error')errs.push('console.error')};
 const send=(me,p={})=>new Promise(r=>{const i=++id;pend[i]=r;ws.send(JSON.stringify({id:i,method:me,params:p}))});
-await send('Runtime.enable');await send('Emulation.setDeviceMetricsOverride',{width:w,height:900,deviceScaleFactor:1,mobile:w<500});await send('Page.navigate',{url});await sleep(3000);
+await send('Runtime.enable');await send('Emulation.setDeviceMetricsOverride',{width:w,height:900,deviceScaleFactor:1,mobile:w<500});await send('Page.navigate',{url:url+(url.includes('?')?'&':'?')+'cb='+Date.now()});await sleep(3000);
 const r=await send('Runtime.evaluate',{returnByValue:true,awaitPromise:true,expression:`(async()=>{
 for(const b of document.querySelectorAll('button:not(.theme):not(.menu)')){b.click();await new Promise(r=>setTimeout(r,100))}
 const d=document.documentElement;const small=${w<500}?[...document.querySelectorAll('button:not(.theme):not(.menu),input[type=range]')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height<38}).length:0;
