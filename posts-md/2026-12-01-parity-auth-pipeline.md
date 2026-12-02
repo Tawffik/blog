@@ -1,6 +1,6 @@
 # Two implementations, one auth pipeline: a check-by-check comparison
 
-*Published December 1, 2026 · Labels: `SECURITY_RESEARCH`, `EVIDENCE_REVIEW`*
+*Published December 1, 2026 · Labels: Security research, Evidence review*
 
 Rewriting a service in another language is the easy part. Knowing the rewrite behaves the same is the hard part. The usual answer is to shadow real traffic: send the same requests to the old and the new code, compare the answers, and chase every mismatch until the differences are explained. That works, and it needs production traffic that I do not have.
 

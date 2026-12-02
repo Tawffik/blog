@@ -1,6 +1,6 @@
 # Testing an open-source AI bug-hunter's report integrity: what its gate catches, what it misses, and what my fork changes
 
-*Published November 26, 2026 · Labels: `SECURITY_RESEARCH`, `PERSONAL_PROJECT` · Arabic summary at the end (ملخص عربي في الآخر).*
+*Published November 26, 2026 · Labels: Security research, Personal project · Arabic summary at the end (ملخص عربي في الآخر).*
 
 AI security agents can now write bug-bounty reports. The obvious question nobody likes to ask: how do you stop the agent from writing a report about a vulnerability it never actually verified?
 

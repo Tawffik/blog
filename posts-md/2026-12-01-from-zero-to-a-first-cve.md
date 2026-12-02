@@ -1,6 +1,6 @@
 # From zero to a first CVE: the routes that are actually open
 
-*Published December 1, 2026 · Labels: `SECURITY_RESEARCH`, `CAREER`*
+*Published December 1, 2026 · Labels: Security research, Career*
 
 I have a hunting harness and zero real findings. The harness runs: seven stages, a verify gate that kills decoys, a memory stage that catches duplicates, a human queue that never submits anything by itself. All of it proven on a synthetic gym. None of it proven on software anyone else ships.
 

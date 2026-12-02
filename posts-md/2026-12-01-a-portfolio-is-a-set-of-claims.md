@@ -1,6 +1,6 @@
 # A portfolio is a set of claims. Label every one.
 
-*Published December 1, 2026 · Labels: `CAREER`, `PERSONAL_PROJECT`*
+*Published December 1, 2026 · Labels: Career, Personal project*
 
 A stranger gives your site about two minutes. In that time they are not reading, they are checking. Does this person actually do the thing the page says, or did they learn the vocabulary and stop there?
 

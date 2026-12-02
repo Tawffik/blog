@@ -1,6 +1,6 @@
 # DARPA ran 143 hours of fully autonomous AI hacking. The scoreboard hid the most important number.
 
-*Published November 26, 2026 · Labels: `SECURITY_RESEARCH`, `AI_AGENTS`, `EVIDENCE_REVIEW` · Arabic summary at the end (ملخص عربي في الآخر).*
+*Published November 26, 2026 · Labels: Security research, AI agents, Evidence review · Arabic summary at the end (ملخص عربي في الآخر).*
 
 Between 2023 and 2025, DARPA and ARPA-H ran the AI Cyber Challenge (AIxCC): the largest public test so far of fully autonomous "cyber reasoning systems" (CRS), AI pipelines that find and patch vulnerabilities in real open-source software with zero human intervention. Seven finalist teams. About 143 hours of unsupervised operation. 48 challenge projects with 63 planted or real vulnerabilities, drawn from 24 real repositories (14 C, 10 Java), from libexif's 16K lines to Wireshark's 4.9M. Each team ran on $85,000 of Azure compute and $50,000 of LLM API credits.
 

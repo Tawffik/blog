@@ -1,6 +1,6 @@
 # Three ways to earn from security work, and what each one needs first
 
-*Published December 1, 2026 · Labels: `CAREER`, `SECURITY_RESEARCH`*
+*Published December 1, 2026 · Labels: Career, Security research*
 
 There are three realistic ways to earn from security work from Egypt right now: freelance testing for small businesses, bug bounty programmes, and teaching what you learn. They look like alternatives. They are a chain, and the order matters more than the effort.
 

@@ -1,6 +1,6 @@
 # A hunting harness is a gate, not a hunter
 
-*Published December 1, 2026 · Labels: `SECURITY_RESEARCH`, `PERSONAL_PROJECT`*
+*Published December 1, 2026 · Labels: Security research, Personal project*
 
 Every demo of an AI bug hunter shows the same moment: the agent finds something. The moment that decides whether the tool is worth anything comes later, and almost nobody shows it. It is the moment the agent decides not to report.
 

@@ -1,6 +1,6 @@
 # Tests that pass when the server says no: a zero-budget contract CI for a knowledge platform that must refuse unsourced claims
 
-*Published November 26, 2026 · Labels: `CASE_STUDY` (private code), `PERSONAL_PROJECT` · Arabic summary at the end (ملخص عربي في الآخر).*
+*Published November 26, 2026 · Labels: Case study (private code), `Personal project` · Arabic summary at the end (ملخص عربي في الآخر).*
 
 Most test suites answer one question: does the happy path work. This article is about the opposite question, and why it matters more for a security knowledge platform: does the system actually refuse what it promises to refuse, on every commit, for zero dollars.
 
